@@ -1,0 +1,3343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>yareima travecedo</title>
+<style>
+/* ==============================================
+   RESET & VARIABLES
+============================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --mint:    #A8E6CF;
+  --sky:     #B3D9FF;
+  --cream:   #FFFDE7;
+  --coral:   #FFAB91;
+  --lavnd:   #CE93D8;
+  --cgreen:  #66BB6A;
+  --cblue:   #42A5F5;
+  --cyellow: #FFCA28;
+  --corange: #FFA726;
+  --cpink:   #F48FB1;
+  --cpurple: #BA68C8;
+  --cred:    #EF5350;
+  --cteal:   #26C6DA;
+  --dark:    #37474F;
+  --rad:     20px;
+  --radlg:   32px;
+  --sh:      0 6px 20px rgba(0,0,0,.15);
+  --shs:     0 3px 10px rgba(0,0,0,.10);
+}
+
+/* --- Prevent vertical scrolling at the root level so worlds
+       never "leak" below the home screen                      --- */
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Trebuchet MS', 'Comic Sans MS', Verdana, Arial, sans-serif;
+  color: var(--dark);
+}
+
+/* ==============================================
+   SCREENS — each screen is a self-contained
+   viewport tile; only the active one is shown
+============================================== */
+.screen {
+  display: none !important;     /* beats any ID-level display override */
+  height: 100vh;          /* exactly one viewport tall */
+  overflow-y: auto;       /* internal scroll stays inside */
+  overflow-x: hidden;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.screen.active { display: flex !important; }
+
+/* ==============================================
+   HOME SCREEN — HIGH-FIDELITY REDESIGN
+============================================== */
+#screen-home {
+  background: #4AACD8;
+  position: relative; overflow-y: auto; overflow-x: hidden;
+  /* height: 100vh is set by .screen – don't override with min-height */
+}
+
+/* Browser chrome decorative bar */
+.browser-chrome {
+  background: #D8D8D8;
+  height: 34px; display: flex; align-items: center;
+  padding: 0 14px; gap: 7px; flex-shrink: 0;
+  position: relative; z-index: 10;
+  border-bottom: 1px solid #BDBDBD;
+  box-shadow: 0 2px 4px rgba(0,0,0,.1);
+}
+.bc-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.bc-dot.r { background: #FF5F57; border: 1px solid #E0443E; }
+.bc-dot.y { background: #FEBC2E; border: 1px solid #D8A317; }
+.bc-dot.g { background: #28C840; border: 1px solid #1EAA30; }
+.bc-bar {
+  flex: 1; background: #fff; border-radius: 20px; height: 22px;
+  margin: 0 16px; display: flex; align-items: center; justify-content: center;
+  font-size: .7rem; color: #999; font-family: monospace;
+  border: 1px solid #CCC;
+}
+.bc-icons { display: flex; gap: 10px; }
+.bc-icons span { font-size: .9rem; opacity: .6; }
+
+/* Full-bleed illustrated scene */
+.hs-scene {
+  position: absolute; inset: 0; pointer-events: none; z-index: 1;
+}
+.hs-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Scrollable content on top of scene */
+.hs-content {
+  position: relative; z-index: 3;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 10px 14px 24px; gap: 12px;
+}
+
+/* ── HEADER: Banner + Characters ── */
+.hs-header {
+  width: 100%; max-width: 960px;
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 0; position: relative;
+}
+.hs-char { flex-shrink: 0; display: flex; align-items: flex-end; }
+.hs-char.left  { margin-right: -10px; z-index: 2; }
+.hs-char.right { margin-left:  -10px; z-index: 2; }
+
+.hs-banner {
+  flex: 1; z-index: 1;
+  background: linear-gradient(135deg,#FF6B35 0%,#F7B731 25%,#6BCB77 50%,#4ECDC4 75%,#A29BFE 100%);
+  background-size: 300% 300%;
+  animation: gradShift 6s ease infinite;
+  border-radius: 26px;
+  padding: 14px 20px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.35);
+  text-align: center; position: relative; overflow: hidden;
+}
+@keyframes gradShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+/* Shimmer overlay on banner */
+.hs-banner::before {
+  content: '';
+  position: absolute; top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.25) 50%, transparent 60%);
+  animation: shimmer 3.5s ease infinite;
+}
+@keyframes shimmer { 0%{left:-100%} 100%{left:200%} }
+
+.hs-title {
+  font-size: clamp(.95rem, 3vw, 1.75rem);
+  font-weight: 900; color: #fff;
+  text-shadow: 2px 3px 6px rgba(0,0,0,.4);
+  letter-spacing: 1.5px; line-height: 1.25;
+}
+.hs-tagline {
+  font-size: clamp(.7rem,1.8vw,.95rem);
+  color: rgba(255,255,255,.92); font-weight: 700;
+  margin-top: 3px; text-shadow: 1px 1px 3px rgba(0,0,0,.3);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+
+/* Greeting pill */
+.hs-greeting {
+  background: rgba(0,0,0,.18); color: #fff;
+  font-weight: 700; font-size: .88rem;
+  border-radius: 20px; padding: 4px 14px;
+  text-shadow: 0 1px 3px rgba(0,0,0,.35);
+  border: 1px solid rgba(255,255,255,.3);
+}
+
+/* ── NAME INPUT SECTION ── */
+.hs-name-box {
+  width: 100%; max-width: 620px;
+  background: rgba(255,255,255,.97);
+  border-radius: 26px;
+  padding: 16px 24px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.22), 0 2px 0 rgba(255,255,255,.7);
+  border: 2.5px solid rgba(255,255,255,.85);
+}
+.ns-title {
+  text-align: center; margin-bottom: 12px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: .98rem; font-weight: 900; color: #3D2C8D;
+  letter-spacing: 1.5px; text-transform: uppercase;
+}
+.ns-pencil { font-size: 1.3rem; }
+.ns-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.hs-input {
+  flex: 1; min-width: 155px;
+  border: 2.5px solid #AABEF5; border-radius: 16px;
+  padding: 12px 18px; font-size: 1.1rem; font-family: inherit;
+  outline: none; background: #F7F9FF; color: #333;
+  transition: border-color .3s, box-shadow .3s;
+}
+.hs-input:focus { border-color: #5C7CFA; box-shadow: 0 0 0 4px rgba(92,124,250,.18); }
+.hs-btn-enter {
+  background: linear-gradient(160deg,#22C55E,#15803D);
+  color: #fff; border: none; border-radius: 16px;
+  padding: 13px 28px; font-size: 1.05rem; font-weight: 900;
+  cursor: pointer; font-family: inherit; letter-spacing: .5px;
+  box-shadow: 0 5px 18px rgba(21,128,61,.45), inset 0 1px 0 rgba(255,255,255,.25);
+  transition: transform .2s, box-shadow .2s; white-space: nowrap;
+}
+.hs-btn-enter:hover { transform: translateY(-3px); box-shadow: 0 9px 28px rgba(21,128,61,.5); }
+.hs-btn-enter:active { transform: translateY(0); }
+
+/* ── CARDS SECTION ── */
+.hs-cards-wrapper {
+  width: 100%; max-width: 1020px;
+  position: relative; padding-top: 38px;
+}
+/* "¡COMIENZA AQUÍ!" arrow above card 1 */
+.start-arrow {
+  position: absolute; top: 0; left: 0;
+  display: flex; flex-direction: column; align-items: center;
+  width: 25%; pointer-events: none; z-index: 4;
+}
+.sa-label {
+  background: #FFD600; color: #2D2D00;
+  font-weight: 900; font-size: .78rem;
+  padding: 5px 13px; border-radius: 20px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.22);
+  white-space: nowrap; letter-spacing: .5px;
+  border: 2px solid rgba(255,255,255,.5);
+}
+.sa-tri {
+  width: 0; height: 0;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-top: 16px solid #FFD600;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,.2));
+}
+
+/* 4-column card grid */
+.hs-cards {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 13px; width: 100%;
+}
+/* Individual card */
+.hcard {
+  border-radius: 22px; overflow: hidden;
+  box-shadow: 0 8px 28px rgba(0,0,0,.2), 0 2px 0 rgba(255,255,255,.4);
+  cursor: pointer; transition: transform .25s, box-shadow .25s;
+  display: flex; flex-direction: column; background: #fff;
+  border: 3px solid transparent;
+}
+.hcard:hover {
+  transform: translateY(-7px) scale(1.03);
+  box-shadow: 0 18px 45px rgba(0,0,0,.28);
+}
+.hcard-head {
+  padding: 9px 10px 7px; text-align: center;
+  font-size: .75rem; font-weight: 900; letter-spacing: 1px;
+  color: #fff; text-shadow: 1px 1px 3px rgba(0,0,0,.3);
+}
+.hcard-art {
+  flex: 1; padding: 10px 8px 8px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative; overflow: hidden; min-height: 148px;
+  gap: 6px;
+}
+.hcard-foot {
+  padding: 7px 8px; text-align: center;
+  font-size: .68rem; font-weight: 800; letter-spacing: .8px;
+  color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,.3);
+}
+/* Card 1 – Blue: Conteo */
+.hcard-1 { border-color: #1E73D2; }
+.hcard-1 .hcard-head, .hcard-1 .hcard-foot { background: #1565C0; }
+.hcard-1 .hcard-art { background: linear-gradient(155deg,#E3F2FD,#BBDEFB); }
+/* Card 2 – Green: Animales */
+.hcard-2 { border-color: #2E8B57; }
+.hcard-2 .hcard-head, .hcard-2 .hcard-foot { background: #1B5E20; }
+.hcard-2 .hcard-art { background: linear-gradient(155deg,#E8F5E9,#A5D6A7); }
+/* Card 3 – Yellow: Vocales */
+.hcard-3 { border-color: #C8910A; }
+.hcard-3 .hcard-head, .hcard-3 .hcard-foot { background: #A07808; }
+.hcard-3 .hcard-art { background: linear-gradient(155deg,#FFFDE7,#FFF59D); }
+/* Card 4 – Orange: Intruso */
+.hcard-4 { border-color: #D4500E; }
+.hcard-4 .hcard-head, .hcard-4 .hcard-foot { background: #BF360C; }
+.hcard-4 .hcard-art { background: linear-gradient(155deg,#FFF3E0,#FFCCBC); }
+
+/* ── Card 1 inner elements: numbered stars ── */
+.cstar-row { display: flex; gap: 8px; align-items: center; justify-content: center; }
+.cstar {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+}
+.cstar-ico { font-size: 1.5rem; line-height: 1; }
+.cstar-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #1565C0; color: #fff;
+  font-size: .85rem; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+
+/* ── Card 2 inner: safari animals ── */
+.safari-row { display: flex; gap: 3px; align-items: flex-end; justify-content: center; flex-wrap: wrap; }
+.sani { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.sani-ico { font-size: 1.55rem; line-height: 1; }
+.sani-lbl { font-size: .52rem; font-weight: 700; color: #2E7D32; }
+
+/* ── Card 3 inner: vowel columns ── */
+.vocal-cols { display: flex; gap: 5px; justify-content: center; }
+.vc { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.vc-letter {
+  width: 33px; height: 33px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; font-weight: 900; color: #fff;
+  box-shadow: 0 3px 8px rgba(0,0,0,.2);
+}
+.vc-icon { font-size: 1.1rem; line-height: 1; }
+.vc-word { font-size: .48rem; font-weight: 700; color: #666; }
+
+/* ── Card 4 inner: intruso grid ── */
+.intruso-g { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 100%; }
+.ig-cell {
+  background: rgba(255,255,255,.75); border-radius: 10px;
+  padding: 5px 3px; display: flex; flex-direction: column;
+  align-items: center; gap: 1px;
+  border: 2px solid rgba(0,0,0,.07);
+  font-size: .5rem; font-weight: 700; color: #555;
+}
+.ig-cell.intruder { border-color: #E53935; background: #FFEBEE; color: #C62828; }
+.ig-emoji { font-size: 1.5rem; line-height: 1; }
+.ig-q { font-size: 1rem; color: #E53935; font-weight: 900; }
+
+/* ── FOOTER MENU ── */
+.hs-footer {
+  display: flex; background: rgba(255,255,255,.96);
+  border-radius: 24px; padding: 5px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.22);
+  border: 2px solid rgba(255,255,255,.9);
+  width: 100%; max-width: 360px;
+  gap: 0;
+}
+.hf-btn {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 3px; padding: 10px 8px;
+  border: none; background: transparent; cursor: pointer;
+  font-family: inherit; border-radius: 20px;
+  transition: background .2s, transform .15s;
+  font-size: .74rem; font-weight: 800; color: #555; letter-spacing: .3px;
+}
+.hf-btn:hover { background: #EEF2FF; transform: translateY(-2px); color: #3949AB; }
+.hf-btn .hf-ico { font-size: 1.45rem; }
+
+/* Responsive */
+@media (max-width: 700px) {
+  .hs-cards { grid-template-columns: 1fr 1fr; }
+  .hs-char.left svg, .hs-char.right svg { width: 72px !important; height: 90px !important; }
+  .start-arrow { width: 48%; }
+  .terrestre-scene, .aquatic-scene { opacity: .85; }
+}
+@media (max-width: 440px) {
+  .hs-cards { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hs-char.left svg, .hs-char.right svg { width: 56px !important; height: 70px !important; }
+  .hs-title { font-size: .88rem; }
+}
+
+/* Aquatic bubble animation for drop zone */
+.hab-zone.acuatico .drop-zone {
+  background: rgba(255,255,255,.06);
+}
+.hab-zone.acuatico .drop-zone.dover {
+  border-color: #FFD700;
+  background: rgba(255,255,255,.18);
+  box-shadow: inset 0 0 30px rgba(0,200,255,.2), 0 0 20px rgba(0,200,255,.15);
+}
+/* Terrestrial drop zone */
+.hab-zone.terrestre .drop-zone {
+  background: rgba(255,255,255,.12);
+}
+.hab-zone.terrestre .drop-zone.dover {
+  border-color: #FFD700;
+  background: rgba(255,255,255,.28);
+  box-shadow: inset 0 0 20px rgba(255,215,0,.15);
+}
+
+/* ==============================================
+   SHARED ACTIVITY STYLES
+============================================== */
+.act-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; background: #fff; box-shadow: var(--shs);
+  position: sticky; top: 0; z-index: 10; flex-shrink: 0;
+}
+.btn-back {
+  background: var(--cblue); color: #fff; border: none;
+  border-radius: 12px; padding: 8px 14px; font-size: .9rem;
+  font-weight: 700; cursor: pointer; font-family: inherit;
+  transition: all .2s; white-space: nowrap;
+}
+.btn-back:hover { background: #1e88e5; transform: translateY(-1px); }
+.act-name { font-size: 1.3rem; font-weight: 900; }
+.score-badge {
+  background: var(--cream); border-radius: 12px;
+  padding: 6px 12px; font-size: 1rem; font-weight: 700; color: var(--corange);
+}
+
+.act-footer {
+  display: flex; gap: 12px; justify-content: center;
+  padding: 14px; flex-wrap: wrap; flex-shrink: 0;
+}
+.btn-act {
+  border: none; border-radius: 14px;
+  padding: 12px 22px; font-size: .95rem;
+  font-weight: 700; cursor: pointer; font-family: inherit;
+  transition: all .2s; color: #fff;
+}
+.btn-act.primary { background: var(--corange); box-shadow: 0 4px 12px rgba(255,167,38,.4); }
+.btn-act.primary:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(255,167,38,.5); }
+.btn-act.secondary { background: var(--cpurple); box-shadow: 0 4px 12px rgba(186,104,200,.4); }
+.btn-act.secondary:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(186,104,200,.5); }
+
+.act-hint {
+  text-align: center; padding: 8px 16px;
+  font-size: .9rem; color: #607D8B; font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* ==============================================
+   CONTEO
+============================================== */
+#screen-conteo { background: linear-gradient(135deg,#E3F2FD 0%,#E8F5E9 100%); }
+
+.conteo-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 14px; padding: 14px;
+  max-width: 860px; margin: 0 auto; width: 100%; flex: 1;
+  align-content: start;
+}
+.conteo-card {
+  background: #fff; border-radius: var(--rad);
+  padding: 14px; box-shadow: var(--shs);
+  display: flex; align-items: center; gap: 10px;
+  border: 3px solid #E0E0E0;
+}
+.conteo-items {
+  flex: 1; display: flex; flex-wrap: wrap;
+  gap: 4px; align-items: center; justify-content: center;
+  font-size: 1.8rem; line-height: 1.3;
+}
+.conteo-opts { display: flex; flex-direction: column; gap: 6px; }
+.conteo-btn {
+  width: 50px; height: 50px; border-radius: 50%;
+  border: 3px solid #B0BEC5; background: #fff;
+  font-size: 1.2rem; font-weight: 900; cursor: pointer;
+  font-family: inherit; transition: all .2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.conteo-btn:hover:not(:disabled) { transform: scale(1.1); border-color: var(--cblue); background: #E3F2FD; }
+.conteo-btn.correct { background: var(--cgreen) !important; border-color: var(--cgreen) !important; color: #fff; }
+.conteo-btn.wrong   { background: var(--cred)   !important; border-color: var(--cred)   !important; color: #fff; }
+.conteo-btn:disabled { cursor: not-allowed; opacity: .8; }
+
+/* ==============================================
+   ANIMALES — RICH ILLUSTRATED SCENE
+============================================== */
+#screen-animales {
+  background: #87CEEB;
+  /* display & flex-direction are controlled by .screen / .screen.active */
+}
+
+.anim-zones {
+  display: grid; grid-template-columns: 1fr 1fr;
+  flex: 1; min-height: 320px; position: relative;
+}
+
+/* ── TERRESTRIAL ZONE ── */
+.hab-zone {
+  display: flex; flex-direction: column;
+  align-items: center; padding: 10px 12px; position: relative;
+  overflow: hidden;
+}
+.hab-zone.terrestre {
+  background: linear-gradient(180deg,
+    #87CEEB 0%, #B0E0FF 28%,
+    #5FB96A 28%, #4CAF50 40%,
+    #43A047 55%, #388E3C 100%);
+}
+
+/* Rolling hills behind the farm */
+.hab-zone.terrestre::before {
+  content: '';
+  position: absolute; bottom: 30%; left: 0; right: 0; height: 55%;
+  background:
+    radial-gradient(ellipse 55% 35% at 22% 100%, #66BB6A 0%, transparent 100%),
+    radial-gradient(ellipse 50% 30% at 72% 100%, #4CAF50 0%, transparent 100%),
+    radial-gradient(ellipse 40% 25% at 48% 100%, #43A047 0%, transparent 100%);
+  pointer-events: none; z-index: 0;
+}
+
+/* Barn SVG decoration */
+.terrestre-scene {
+  position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  overflow: hidden;
+}
+
+/* ── AQUATIC ZONE ── */
+.hab-zone.acuatico {
+  background: linear-gradient(180deg,
+    #81D4FA 0%, #29B6F6 18%,
+    #0288D1 35%, #0277BD 55%,
+    #01579B 75%, #003366 100%);
+}
+
+/* Underwater glow effects */
+.hab-zone.acuatico::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 30% 20% at 20% 60%, rgba(0,200,255,.15) 0%, transparent 100%),
+    radial-gradient(ellipse 25% 15% at 75% 40%, rgba(0,150,255,.12) 0%, transparent 100%),
+    radial-gradient(ellipse 20% 25% at 50% 80%, rgba(0,100,200,.1) 0%, transparent 100%);
+  pointer-events: none; z-index: 0;
+}
+
+.aquatic-scene {
+  position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  overflow: hidden;
+}
+
+.hab-label {
+  background: rgba(255,255,255,.92); border-radius: 14px;
+  padding: 8px 16px; font-size: .9rem; font-weight: 800;
+  margin-bottom: 8px; text-align: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,.2);
+  letter-spacing: .5px; position: relative; z-index: 5;
+  border: 2px solid rgba(255,255,255,.7);
+}
+
+.drop-zone {
+  width: 100%; flex: 1; min-height: 130px;
+  border: 3px dashed rgba(255,255,255,.75);
+  border-radius: 18px;
+  display: flex; flex-wrap: wrap;
+  gap: 8px; padding: 10px; align-content: flex-start;
+  transition: border-color .2s, background .2s;
+  position: relative; z-index: 5;
+  backdrop-filter: blur(2px);
+}
+.drop-zone.dover {
+  border-color: #FFD700;
+  background: rgba(255,255,255,.22);
+  box-shadow: inset 0 0 20px rgba(255,215,0,.15);
+}
+
+/* ── ANIMALS BANK ── */
+.animals-bank {
+  background: linear-gradient(135deg, #FFFEF0, #F0FFF4);
+  padding: 14px 18px; display: flex; flex-wrap: wrap;
+  gap: 10px; justify-content: center;
+  border-top: 3px solid #C8E6C9; min-height: 96px; flex-shrink: 0;
+  box-shadow: 0 -4px 16px rgba(0,0,0,.08);
+}
+
+.animal-card {
+  background: linear-gradient(135deg, #fff, #F8FFFC);
+  border-radius: 16px;
+  padding: 10px 12px; box-shadow: 0 4px 12px rgba(0,0,0,.15);
+  cursor: grab; text-align: center;
+  border: 2.5px solid #C8E6C9; transition: all .25s;
+  user-select: none; touch-action: none;
+  min-width: 72px;
+}
+.animal-card:hover { transform: scale(1.08) translateY(-4px); border-color: #66BB6A; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
+.animal-card:active { cursor: grabbing; }
+.animal-card.dragging { opacity: .35; pointer-events: none; }
+.animal-card.ok  { border-color: #43A047; background: linear-gradient(135deg,#E8F5E9,#C8E6C9); cursor: default; }
+.animal-card.bad { border-color: var(--cred); background: #FFEBEE; }
+.an-emoji { font-size: 2.4rem; display: block; line-height: 1.2; }
+.an-name  { font-size: .7rem; font-weight: 800; margin-top: 4px; color: #2E7D32; letter-spacing: .3px; }
+
+/* ==============================================
+   VOCALES
+============================================== */
+#screen-vocales { background: linear-gradient(135deg,#FFF9C4 0%,#E8F5E9 100%); }
+
+.vocales-layout {
+  display: flex; gap: 14px; padding: 14px;
+  flex: 1; align-items: flex-start;
+}
+.vocales-board {
+  flex: 1; display: flex; flex-wrap: wrap;
+  gap: 14px; justify-content: center; align-content: flex-start;
+}
+.vocal-slot {
+  width: 110px; height: 130px; border-radius: var(--rad);
+  border: 4px dashed #B0BEC5; background: rgba(255,255,255,.6);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative; transition: all .3s;
+  touch-action: none;
+}
+.vocal-slot.dover  { border-color: var(--cblue); background: rgba(66,165,245,.12); transform: scale(1.06); }
+.vocal-slot.filled { border-style: solid; border-color: var(--cgreen); }
+.slot-ghost { font-size: 3.2rem; font-weight: 900; color: rgba(0,0,0,.09); position: absolute; }
+.slot-tip   { position: absolute; bottom: 5px; font-size: .6rem; color: #90A4AE; font-weight: 700; text-align: center; }
+
+.owl-wrap { width: 130px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.owl-char { font-size: 3.8rem; animation: owlBob 2.2s ease-in-out infinite; }
+@keyframes owlBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.speech-bub {
+  background: #fff; border-radius: 16px;
+  padding: 12px; font-size: .82rem; font-weight: 600;
+  color: var(--dark); box-shadow: var(--shs);
+  position: relative; text-align: center; line-height: 1.4;
+}
+.speech-bub::after {
+  content: ''; position: absolute; top: -11px; left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent; border-bottom-color: #fff;
+}
+
+.vocales-bank {
+  display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;
+  padding: 14px; background: rgba(255,255,255,.85);
+  border-top: 3px solid #E0E0E0; flex-shrink: 0;
+  min-height: 80px;
+}
+.vocal-piece {
+  width: 96px; height: 116px; border-radius: var(--rad);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  cursor: grab; box-shadow: var(--sh);
+  transition: all .2s; user-select: none;
+  touch-action: none; gap: 2px;
+}
+.vocal-piece:hover { transform: scale(1.1) translateY(-4px); }
+.vocal-piece:active { cursor: grabbing; }
+.vocal-piece.dragging { opacity: .35; }
+.vp-letter { font-size: 2rem; font-weight: 900; color: #fff; text-shadow: 2px 2px 4px rgba(0,0,0,.2); }
+.vp-emoji  { font-size: 1.7rem; }
+.vp-word   { font-size: .62rem; color: rgba(255,255,255,.9); font-weight: 700; }
+
+/* ==============================================
+   INTRUSO
+============================================== */
+#screen-intruso { background: linear-gradient(135deg,#FCE4EC 0%,#E8EAF6 100%); }
+
+.intruso-wrap {
+  flex: 1; padding: 12px 14px;
+  max-width: 780px; margin: 0 auto;
+  width: 100%; display: flex; flex-direction: column; gap: 10px;
+}
+.intruso-big-title {
+  text-align: center; font-size: 1.4rem;
+  font-weight: 900; padding: 6px 0;
+}
+.intruso-row {
+  border-radius: var(--rad); padding: 12px 14px;
+  display: flex; align-items: center; gap: 14px;
+}
+.row-vocal { font-size: 2.2rem; font-weight: 900; width: 46px; flex-shrink: 0; text-align: center; }
+.row-items { display: flex; gap: 8px; flex: 1; justify-content: center; flex-wrap: wrap; }
+.item-box {
+  width: 80px; height: 84px; background: #fff;
+  border-radius: var(--rad); display: flex;
+  flex-direction: column; align-items: center;
+  justify-content: center; cursor: pointer;
+  box-shadow: var(--shs); border: 3px solid transparent;
+  transition: all .2s; gap: 3px;
+}
+.item-box:hover:not(.answered) { transform: scale(1.07); border-color: #90CAF9; }
+.item-box .ie { font-size: 1.9rem; }
+.item-box .in { font-size: .62rem; font-weight: 700; text-align: center; }
+.item-box.correct { border-color: var(--cgreen); background: #E8F5E9; }
+.item-box.wrong   { border-color: var(--cred);   background: #FFEBEE; opacity: .65; }
+.item-box.answered { cursor: default; }
+
+/* ==============================================
+   MODALS
+============================================== */
+.modal-ov {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.52);
+  z-index: 100; display: flex;
+  align-items: center; justify-content: center;
+  padding: 14px;
+}
+.modal-box {
+  background: #fff; border-radius: var(--radlg);
+  width: 100%; max-width: 580px;
+  max-height: 88vh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,.35);
+}
+.modal-hdr {
+  padding: 18px 22px;
+  border-radius: var(--radlg) var(--radlg) 0 0;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.modal-hdr.blue   { background: linear-gradient(135deg,#42A5F5,#7E57C2); }
+.modal-hdr.yellow { background: linear-gradient(135deg,#FFCA28,#FFA726); justify-content: center; }
+.modal-hdr h2 { font-size: 1.3rem; color: #fff; }
+.btn-x {
+  background: rgba(255,255,255,.2); border: none; color: #fff;
+  border-radius: 50%; width: 34px; height: 34px;
+  font-size: 1.1rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .2s;
+}
+.btn-x:hover { background: rgba(255,255,255,.35); }
+.modal-body { padding: 18px; }
+.modal-ctrls { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+
+/* Student cards */
+.stu-list { display: flex; flex-direction: column; gap: 10px; }
+.stu-card {
+  background: #F5F5F5; border-radius: var(--rad);
+  padding: 14px; display: flex; gap: 12px; align-items: center;
+}
+.stu-rank { font-size: 1.7rem; width: 38px; text-align: center; flex-shrink: 0; }
+.stu-info { flex: 1; }
+.stu-name    { font-size: 1.05rem; font-weight: 700; }
+.stu-stars   { font-size: 1.2rem; color: var(--cyellow); }
+.stu-details { font-size: .82rem; color: #666; margin-top: 3px; }
+
+/* Completion modal */
+.comp-body { text-align: center; padding: 22px; }
+.comp-stars  { font-size: 2.8rem; margin: 12px 0; }
+.comp-pts    { font-size: 2rem; font-weight: 900; color: var(--corange); }
+.comp-msg    { font-size: 1.2rem; font-weight: 700; margin: 10px 0; }
+.comp-detail { color: #666; font-size: .9rem; margin: 8px 0; }
+.comp-btns   { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+
+/* ==============================================
+   TOAST
+============================================== */
+#toast {
+  position: fixed; top: 76px; left: 50%;
+  transform: translateX(-50%) translateY(-16px);
+  background: var(--cgreen); color: #fff;
+  padding: 11px 26px; border-radius: 40px;
+  font-size: 1rem; font-weight: 700;
+  box-shadow: var(--sh); z-index: 400;
+  opacity: 0; transition: all .3s;
+  pointer-events: none; white-space: nowrap;
+}
+#toast.show            { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.err             { background: var(--cred); }
+
+/* ==============================================
+   CONFETTI
+============================================== */
+#confetti-box {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 300; overflow: hidden;
+}
+.cpiece {
+  position: absolute; top: -20px;
+  animation: cfFall linear forwards;
+}
+@keyframes cfFall {
+  0%  { transform: translateY(0) rotateZ(0deg); opacity: 1; }
+  90% { opacity: 1; }
+  100%{ transform: translateY(108vh) rotateZ(740deg); opacity: 0; }
+}
+
+/* ==============================================
+   ANIMATIONS
+============================================== */
+@keyframes bounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.18)} }
+@keyframes shake  { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+@keyframes popIn  { 0%{transform:scale(0);opacity:0} 80%{transform:scale(1.12)} 100%{transform:scale(1);opacity:1} }
+.anim-bounce { animation: bounce .45s ease; }
+.anim-shake  { animation: shake  .4s ease; }
+.anim-pop    { animation: popIn  .45s ease; }
+
+/* ==============================================
+   RESPONSIVE
+============================================== */
+@media (max-width: 580px) {
+  .conteo-grid     { grid-template-columns: 1fr; }
+  .anim-zones      { grid-template-columns: 1fr; }
+  .vocales-layout  { flex-direction: column; }
+  .owl-wrap        { width: 100%; flex-direction: row; align-items: flex-start; }
+  .speech-bub::after { top:50%;left:-11px;border-color: transparent #fff transparent transparent; }
+  .item-box { width:68px; height:74px; }
+  .item-box .ie { font-size: 1.5rem; }
+  .intruso-row { flex-wrap: wrap; }
+  .row-items { justify-content: flex-start; }
+}
+@media (max-width: 400px) {
+  .activities-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .act-name { font-size: 1rem; }
+  .tile-lbl { font-size: 1rem; }
+}
+
+/* ============================================================
+   REGISTRO DE PARTICIPANTE — MODAL
+============================================================ */
+#register-modal .modal-hdr { background: linear-gradient(135deg,#6C3FD6,#A855F7); }
+#register-modal .modal-hdr h2 { color:#fff; }
+
+.avatar-grid {
+  display: grid; grid-template-columns: repeat(6,1fr);
+  gap: 8px; margin: 12px 0;
+}
+.av-option {
+  width: 46px; height: 46px; border-radius: 50%;
+  background: #F3F4F6; border: 3px solid transparent;
+  font-size: 1.4rem; display: flex; align-items: center;
+  justify-content: center; cursor: pointer;
+  transition: all .2s; box-shadow: 0 2px 6px rgba(0,0,0,.12);
+}
+.av-option:hover { transform: scale(1.15); background: #EDE9FE; }
+.av-option.selected { border-color: #7C3AED; background: #EDE9FE;
+  box-shadow: 0 0 0 3px rgba(124,58,237,.3); transform: scale(1.1); }
+
+.reg-field { margin-bottom: 12px; }
+.reg-field label {
+  display: block; font-size: .82rem; font-weight: 800;
+  color: #4C1D95; margin-bottom: 5px; text-transform: uppercase; letter-spacing: .5px;
+}
+.reg-input {
+  width: 100%; border: 2.5px solid #C4B5FD; border-radius: 12px;
+  padding: 11px 15px; font-size: 1rem; font-family: inherit;
+  outline: none; background: #FAFAFA; color: #333;
+  transition: border-color .3s, box-shadow .3s;
+}
+.reg-input:focus { border-color: #7C3AED; box-shadow: 0 0 0 4px rgba(124,58,237,.15); }
+.reg-select {
+  width: 100%; border: 2.5px solid #C4B5FD; border-radius: 12px;
+  padding: 11px 15px; font-size: 1rem; font-family: inherit;
+  outline: none; background: #FAFAFA; color: #333; cursor: pointer;
+  transition: border-color .3s;
+}
+.reg-select:focus { border-color: #7C3AED; }
+
+.btn-reg {
+  width: 100%; background: linear-gradient(135deg,#7C3AED,#A855F7);
+  color: #fff; border: none; border-radius: 14px;
+  padding: 13px; font-size: 1.05rem; font-weight: 900;
+  cursor: pointer; font-family: inherit; letter-spacing: .5px;
+  box-shadow: 0 5px 18px rgba(124,58,237,.4);
+  transition: transform .2s, box-shadow .2s; margin-top: 4px;
+}
+.btn-reg:hover { transform: translateY(-3px); box-shadow: 0 9px 28px rgba(124,58,237,.5); }
+
+/* Pill showing current participant */
+.participant-pill {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,.95); border-radius: 20px;
+  padding: 6px 14px 6px 8px; box-shadow: 0 4px 12px rgba(0,0,0,.18);
+  border: 2px solid rgba(255,255,255,.8); cursor: pointer;
+  transition: all .2s;
+}
+.participant-pill:hover { transform: translateY(-2px); }
+.pp-avatar { font-size: 1.4rem; width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center; }
+.pp-info { display: flex; flex-direction: column; }
+.pp-name { font-size: .78rem; font-weight: 900; color: #3D2C8D; line-height: 1.1; }
+.pp-group { font-size: .65rem; color: #666; }
+
+/* ============================================================
+   PANEL DOCENTE — MODAL  (clave: profe123)
+============================================================ */
+#teacher-modal .modal-hdr { background: linear-gradient(135deg,#0F5A9E,#1D8CD8); }
+#teacher-modal .modal-hdr h2 { color:#fff; }
+
+.teacher-login {
+  padding: 24px; text-align: center;
+}
+.teacher-lock { font-size: 3rem; margin-bottom: 12px; }
+.teacher-login h3 { font-size: 1.1rem; font-weight: 900; color: #0F3A6E; margin-bottom: 6px; }
+.teacher-login p { font-size: .85rem; color: #666; margin-bottom: 18px; }
+
+.teacher-tabs {
+  display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap;
+}
+.t-tab {
+  flex: 1; padding: 9px 14px; border: 2.5px solid #BFDBFE;
+  background: #fff; border-radius: 12px; font-weight: 800;
+  font-size: .82rem; cursor: pointer; font-family: inherit;
+  color: #1E40AF; transition: all .2s; text-align: center;
+}
+.t-tab.active { background: #1E40AF; color: #fff; border-color: #1E40AF;
+  box-shadow: 0 4px 12px rgba(30,64,175,.3); }
+.t-tab:hover:not(.active) { background: #DBEAFE; }
+
+.teacher-panel { display: none; }
+.teacher-panel.active { display: block; }
+
+/* Participants table */
+.part-table {
+  width: 100%; border-collapse: collapse; font-size: .83rem;
+}
+.part-table th {
+  background: #1E3A8A; color: #fff; padding: 10px 12px;
+  text-align: left; font-weight: 800; font-size: .78rem;
+  letter-spacing: .5px; text-transform: uppercase;
+}
+.part-table th:first-child { border-radius: 12px 0 0 0; }
+.part-table th:last-child { border-radius: 0 12px 0 0; }
+.part-table td {
+  padding: 10px 12px; border-bottom: 1px solid #E2E8F0;
+  vertical-align: middle;
+}
+.part-table tr:hover td { background: #EFF6FF; }
+.part-table tr:last-child td { border-bottom: none; }
+
+.td-avatar { font-size: 1.3rem; width: 36px; text-align: center; }
+.td-name { font-weight: 700; color: #1E293B; }
+.td-group { background: #DBEAFE; color: #1E40AF; border-radius: 8px;
+  padding: 3px 9px; font-size: .72rem; font-weight: 800; display: inline-block; }
+.td-date { color: #64748B; font-size: .76rem; }
+.btn-del {
+  background: #FEE2E2; color: #DC2626; border: none; border-radius: 8px;
+  padding: 5px 10px; cursor: pointer; font-size: .75rem; font-weight: 700;
+  transition: all .2s; font-family: inherit;
+}
+.btn-del:hover { background: #FCA5A5; }
+
+/* World progress table */
+.world-progress {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.wp-row {
+  background: #F8FAFC; border-radius: 14px; padding: 12px 14px;
+  border: 1.5px solid #E2E8F0;
+}
+.wp-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+}
+.wp-world-name { font-weight: 900; font-size: .95rem; color: #1E293B; }
+.wp-count { margin-left: auto; font-size: .78rem; color: #64748B;
+  background: #E2E8F0; border-radius: 20px; padding: 3px 10px; font-weight: 700; }
+.wp-bar-wrap {
+  background: #E2E8F0; border-radius: 20px; height: 12px; overflow: hidden;
+}
+.wp-bar {
+  height: 100%; border-radius: 20px;
+  background: linear-gradient(90deg,#3B82F6,#8B5CF6);
+  transition: width .6s ease;
+}
+.wp-students { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.wp-student {
+  display: flex; align-items: center; gap: 8px; padding: 6px 0;
+  border-bottom: 1px dashed #E2E8F0; font-size: .82rem;
+}
+.wp-student:last-child { border-bottom: none; }
+.wp-stu-av { font-size: 1.1rem; }
+.wp-stu-name { font-weight: 700; flex: 1; color: #334155; }
+.wp-stu-stars { color: #FBBF24; }
+.wp-stu-pts { font-size: .75rem; color: #64748B; }
+.wp-stu-date { font-size: .7rem; color: #94A3B8; margin-left: auto; }
+
+/* Rankings in teacher panel */
+.rank-table {
+  width: 100%; border-collapse: collapse; font-size: .83rem;
+}
+.rank-table th {
+  background: #064E3B; color: #fff; padding: 9px 12px;
+  font-weight: 800; font-size: .77rem; text-transform: uppercase;
+}
+.rank-table th:first-child { border-radius: 12px 0 0 0; }
+.rank-table th:last-child { border-radius: 0 12px 0 0; }
+.rank-table td { padding: 10px 12px; border-bottom: 1px solid #D1FAE5; }
+.rank-table tr:hover td { background: #ECFDF5; }
+.rank-medal { font-size: 1.3rem; }
+.rank-name { font-weight: 700; color: #064E3B; }
+.rank-pts { font-weight: 900; color: #059669; }
+
+/* Danger zone */
+.danger-zone {
+  background: #FFF5F5; border: 2px solid #FCA5A5; border-radius: 14px;
+  padding: 18px; text-align: center;
+}
+.danger-zone h4 { color: #991B1B; font-size: 1rem; margin-bottom: 6px; }
+.danger-zone p { color: #7F1D1D; font-size: .82rem; margin-bottom: 14px; }
+.btn-danger {
+  background: linear-gradient(135deg,#EF4444,#DC2626); color: #fff;
+  border: none; border-radius: 12px; padding: 11px 22px;
+  font-size: .95rem; font-weight: 900; cursor: pointer; font-family: inherit;
+  box-shadow: 0 4px 14px rgba(239,68,68,.4); transition: all .2s; margin: 4px;
+}
+.btn-danger:hover { transform: translateY(-2px); box-shadow: 0 7px 20px rgba(239,68,68,.5); }
+.btn-danger.outline {
+  background: #fff; color: #DC2626; border: 2.5px solid #FCA5A5;
+  box-shadow: none;
+}
+.btn-danger.outline:hover { background: #FEF2F2; box-shadow: 0 4px 12px rgba(239,68,68,.2); }
+
+/* Search bar teacher */
+.t-search {
+  width: 100%; border: 2px solid #BFDBFE; border-radius: 12px;
+  padding: 10px 14px; font-size: .9rem; font-family: inherit;
+  outline: none; background: #F8FAFC; margin-bottom: 12px;
+}
+.t-search:focus { border-color: #3B82F6; }
+
+/* Filter badges */
+.filter-badges {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.f-badge {
+  padding: 5px 14px; border-radius: 20px; font-size: .75rem;
+  font-weight: 800; cursor: pointer; border: 2px solid transparent;
+  transition: all .2s; font-family: inherit;
+  background: #F1F5F9; color: #475569;
+}
+.f-badge.active { background: #1E40AF; color: #fff; border-color: #1E40AF; }
+.f-badge:hover:not(.active) { background: #DBEAFE; color: #1E40AF; }
+
+/* ============================================================
+   WORLD DESCRIPTION PANELS (below each activity screen)
+============================================================ */
+.world-desc {
+  margin: 12px 14px; padding: 16px 20px;
+  background: linear-gradient(135deg, #FFF9C4, #FFF3E0);
+  border-radius: 18px; border-left: 5px solid #FFB300;
+  box-shadow: 0 4px 14px rgba(0,0,0,.08);
+}
+.world-desc-title {
+  font-size: .9rem; font-weight: 900; color: #E65100;
+  text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+}
+.world-desc-body {
+  font-size: .84rem; color: #4E342E; line-height: 1.6;
+}
+.world-desc-tags {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;
+}
+.wd-tag {
+  background: #FFF8E1; color: #F57F17; border: 1.5px solid #FFE082;
+  border-radius: 20px; padding: 3px 11px; font-size: .72rem; font-weight: 800;
+}
+
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"></div>
+<!-- CONFETTI -->
+<div id="confetti-box"></div>
+
+
+<!-- ================================================
+     REGISTRO DE PARTICIPANTE MODAL
+================================================ -->
+<div id="register-modal" class="modal-ov" style="display:none" onclick="closeRegisterModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-hdr" style="background:linear-gradient(135deg,#6C3FD6,#A855F7)">
+      <h2>✨ Registro de Participante</h2>
+      <button class="btn-x" onclick="closeRegisterModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="reg-field">
+        <label>👤 Nombre del participante</label>
+        <input id="reg-name" class="reg-input" type="text" placeholder="Escribe el nombre completo..." maxlength="30">
+      </div>
+      <div class="reg-field">
+        <label>📚 Curso o Grupo</label>
+        <select id="reg-group" class="reg-select">
+          <option value="">— Selecciona un grupo —</option>
+          <option value="Grupo A">🌟 Grupo A</option>
+          <option value="Grupo B">🌈 Grupo B</option>
+          <option value="Grupo C">🦋 Grupo C</option>
+          <option value="Grupo D">🚀 Grupo D</option>
+          <option value="Kínder 1">🌺 Kínder 1</option>
+          <option value="Kínder 2">🌻 Kínder 2</option>
+          <option value="Primero">📖 Primero Básico</option>
+          <option value="Segundo">📗 Segundo Básico</option>
+        </select>
+      </div>
+      <div class="reg-field">
+        <label>🎨 Elige un avatar</label>
+        <div class="avatar-grid" id="avatar-grid">
+          <div class="av-option selected" data-av="🦁" onclick="selectAvatar(this)">🦁</div>
+          <div class="av-option" data-av="🐯" onclick="selectAvatar(this)">🐯</div>
+          <div class="av-option" data-av="🐻" onclick="selectAvatar(this)">🐻</div>
+          <div class="av-option" data-av="🐼" onclick="selectAvatar(this)">🐼</div>
+          <div class="av-option" data-av="🐸" onclick="selectAvatar(this)">🐸</div>
+          <div class="av-option" data-av="🦊" onclick="selectAvatar(this)">🦊</div>
+          <div class="av-option" data-av="🐰" onclick="selectAvatar(this)">🐰</div>
+          <div class="av-option" data-av="🐮" onclick="selectAvatar(this)">🐮</div>
+          <div class="av-option" data-av="🐵" onclick="selectAvatar(this)">🐵</div>
+          <div class="av-option" data-av="🐧" onclick="selectAvatar(this)">🐧</div>
+          <div class="av-option" data-av="🦆" onclick="selectAvatar(this)">🦆</div>
+          <div class="av-option" data-av="🐬" onclick="selectAvatar(this)">🐬</div>
+          <div class="av-option" data-av="🦋" onclick="selectAvatar(this)">🦋</div>
+          <div class="av-option" data-av="🌟" onclick="selectAvatar(this)">🌟</div>
+          <div class="av-option" data-av="🌈" onclick="selectAvatar(this)">🌈</div>
+          <div class="av-option" data-av="🚀" onclick="selectAvatar(this)">🚀</div>
+          <div class="av-option" data-av="🎈" onclick="selectAvatar(this)">🎈</div>
+          <div class="av-option" data-av="⭐" onclick="selectAvatar(this)">⭐</div>
+        </div>
+      </div>
+      <button class="btn-reg" onclick="saveParticipant()">✅ REGISTRAR Y JUGAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     PANEL DOCENTE MODAL
+================================================ -->
+<div id="teacher-modal" class="modal-ov" style="display:none" onclick="closeTeacherModal(event)">
+  <div class="modal-box" style="max-width:700px" onclick="event.stopPropagation()">
+    <div class="modal-hdr" style="background:linear-gradient(135deg,#0F5A9E,#1D8CD8)">
+      <h2>🎓 Panel Docente</h2>
+      <button class="btn-x" onclick="closeTeacherModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- LOGIN SCREEN -->
+      <div id="teacher-login-screen" class="teacher-login">
+        <div class="teacher-lock">🔐</div>
+        <h3>Acceso exclusivo para docentes</h3>
+        <p>Ingresa la clave de administrador para continuar</p>
+        <div class="reg-field">
+          <label>🔑 Clave de acceso</label>
+          <input id="teacher-pwd" class="reg-input" type="password"
+            placeholder="Ingresa la clave..." maxlength="20"
+            onkeydown="if(event.key==='Enter') teacherLogin()">
+        </div>
+        <button class="btn-reg" style="background:linear-gradient(135deg,#0F5A9E,#1D8CD8);box-shadow:0 5px 18px rgba(15,90,158,.4)"
+          onclick="teacherLogin()">🚀 INGRESAR AL PANEL</button>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div id="teacher-dashboard" style="display:none">
+        <div class="teacher-tabs">
+          <button class="t-tab active" onclick="switchTab('participants')">👥 Participantes</button>
+          <button class="t-tab" onclick="switchTab('worlds')">🌍 Avance por Mundos</button>
+          <button class="t-tab" onclick="switchTab('ranking')">🏆 Ranking</button>
+          <button class="t-tab" onclick="switchTab('admin')">⚙️ Administración</button>
+        </div>
+
+        <!-- TAB: PARTICIPANTES -->
+        <div id="tab-participants" class="teacher-panel active">
+          <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
+            <input class="t-search" style="flex:1;min-width:160px;margin-bottom:0"
+              id="search-part" type="text" placeholder="🔍 Buscar por nombre..."
+              oninput="filterParticipants()">
+          </div>
+          <div class="filter-badges" id="group-filters"></div>
+          <div style="overflow-x:auto">
+            <table class="part-table" id="part-table">
+              <thead>
+                <tr>
+                  <th>Avatar</th>
+                  <th>Nombre</th>
+                  <th>Grupo</th>
+                  <th>Actividades</th>
+                  <th>Pts Total</th>
+                  <th>Fecha</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="part-tbody"></tbody>
+            </table>
+          </div>
+          <p id="part-empty" style="text-align:center;color:#999;padding:18px;display:none">No hay participantes registrados aún.</p>
+        </div>
+
+        <!-- TAB: AVANCE POR MUNDOS -->
+        <div id="tab-worlds" class="teacher-panel">
+          <div class="world-progress" id="world-progress-list"></div>
+        </div>
+
+        <!-- TAB: RANKING -->
+        <div id="tab-ranking" class="teacher-panel">
+          <div style="overflow-x:auto">
+            <table class="rank-table" id="rank-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Participante</th>
+                  <th>Grupo</th>
+                  <th>Mundo</th>
+                  <th>⭐</th>
+                  <th>Pts</th>
+                  <th>Fecha</th>
+                </tr>
+              </thead>
+              <tbody id="rank-tbody"></tbody>
+            </table>
+          </div>
+          <p id="rank-empty" style="text-align:center;color:#999;padding:18px;display:none">No hay resultados aún.</p>
+        </div>
+
+        <!-- TAB: ADMINISTRACIÓN -->
+        <div id="tab-admin" class="teacher-panel">
+          <div class="danger-zone">
+            <h4>⚠️ Zona de Administración</h4>
+            <p>Estas acciones son permanentes y no se pueden deshacer. Úsalas con cuidado.</p>
+            <button class="btn-danger outline" onclick="exportData()">📥 Exportar datos (JSON)</button>
+            <button class="btn-danger" onclick="confirmClearResults()">🗑️ Borrar todos los resultados</button>
+            <button class="btn-danger" onclick="confirmClearParticipants()">👤 Borrar todos los participantes</button>
+            <button class="btn-danger" onclick="confirmClearAll()">💥 Borrar TODO</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     STUDENTS RANKING MODAL
+================================================ -->
+<div id="students-modal" class="modal-ov" style="display:none" onclick="closeStudentsModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-hdr blue">
+      <h2>👧👦 Ranking de Estudiantes</h2>
+      <button class="btn-x" onclick="closeStudentsModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-ctrls">
+        <button class="btn-act primary" onclick="renderRanking()">🔄 Actualizar</button>
+        <button class="btn-act secondary" onclick="clearRanking()">🗑️ Borrar Ranking</button>
+      </div>
+      <div class="stu-list" id="stu-list">
+        <p style="text-align:center;color:#999;padding:18px">No hay registros aún.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     COMPLETION MODAL
+================================================ -->
+<div id="comp-modal" class="modal-ov" style="display:none">
+  <div class="modal-box">
+    <div class="modal-hdr yellow">
+      <h2>🎉 ¡Actividad Completada!</h2>
+    </div>
+    <div class="comp-body">
+      <div id="comp-stars"  class="comp-stars">⭐⭐⭐</div>
+      <div id="comp-pts"    class="comp-pts">80 puntos</div>
+      <div id="comp-msg"    class="comp-msg">¡Excelente trabajo!</div>
+      <div id="comp-detail" class="comp-detail"></div>
+      <div class="comp-btns">
+        <button class="btn-act primary"   onclick="closeComp()">🏠 Menú</button>
+        <button class="btn-act secondary" onclick="showStudents()">🏆 Ver Ranking</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     HOME SCREEN — HIGH FIDELITY REDESIGN
+================================================ -->
+<div id="screen-home" class="screen active">
+
+  <!-- Browser Chrome decorative bar -->
+  <div class="browser-chrome">
+    <div class="bc-dot r"></div>
+    <div class="bc-dot y"></div>
+    <div class="bc-dot g"></div>
+    <div class="bc-bar">🌐 aventura-de-aprendizaje.edu</div>
+    <div class="bc-icons"><span>⟳</span><span>⋮</span></div>
+  </div>
+
+  <!-- ── ILLUSTRATED SCENE BACKGROUND ── -->
+  <div class="hs-scene">
+    <svg viewBox="0 0 1400 820" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#1A8FD4"/>
+          <stop offset="55%"  stop-color="#5EC8F0"/>
+          <stop offset="100%" stop-color="#9EDFF8"/>
+        </linearGradient>
+        <linearGradient id="hillG1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#66BB6A"/>
+          <stop offset="100%" stop-color="#388E3C"/>
+        </linearGradient>
+        <linearGradient id="grassG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#43A047"/>
+          <stop offset="100%" stop-color="#2E7D32"/>
+        </linearGradient>
+        <radialGradient id="sunG" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#FFF176"/>
+          <stop offset="50%"  stop-color="#FFD54F"/>
+          <stop offset="100%" stop-color="#FFB300"/>
+        </radialGradient>
+      </defs>
+
+      <!-- SKY -->
+      <rect width="1400" height="820" fill="url(#skyG)"/>
+
+      <!-- SUN with rays -->
+      <circle cx="1230" cy="110" r="72" fill="url(#sunG)" opacity=".95"/>
+      <g stroke="#FFD54F" stroke-width="5" opacity=".45" stroke-linecap="round">
+        <line x1="1230" y1="22"  x2="1230" y2="4"/>
+        <line x1="1308" y1="60"  x2="1322" y2="44"/>
+        <line x1="1328" y1="110" x2="1348" y2="110"/>
+        <line x1="1308" y1="160" x2="1322" y2="176"/>
+        <line x1="1230" y1="198" x2="1230" y2="218"/>
+        <line x1="1152" y1="160" x2="1138" y2="176"/>
+        <line x1="1132" y1="110" x2="1112" y2="110"/>
+        <line x1="1152" y1="60"  x2="1138" y2="44"/>
+      </g>
+
+      <!-- CLOUDS -->
+      <g fill="white">
+        <!-- Cloud 1 (large, left) -->
+        <ellipse cx="300" cy="130" rx="130" ry="48" opacity=".95"/>
+        <ellipse cx="225" cy="150" rx="85"  ry="45" opacity=".95"/>
+        <ellipse cx="400" cy="148" rx="90"  ry="43" opacity=".95"/>
+        <ellipse cx="300" cy="162" rx="70"  ry="30" opacity=".95"/>
+        <!-- Cloud 2 (smaller, centre) -->
+        <ellipse cx="760" cy="90"  rx="90"  ry="34" opacity=".85"/>
+        <ellipse cx="690" cy="106" rx="58"  ry="30" opacity=".85"/>
+        <ellipse cx="840" cy="104" rx="62"  ry="30" opacity=".85"/>
+        <!-- Cloud 3 (tiny, right) -->
+        <ellipse cx="1000" cy="155" rx="60" ry="24" opacity=".7"/>
+        <ellipse cx="955"  cy="166" rx="38" ry="22" opacity=".7"/>
+        <ellipse cx="1050" cy="165" rx="42" ry="22" opacity=".7"/>
+      </g>
+
+      <!-- Tiny birds -->
+      <g stroke="#1A5276" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".5">
+        <path d="M480 210 Q488 204 496 210"/>
+        <path d="M496 210 Q504 204 512 210"/>
+        <path d="M180 260 Q186 255 192 260"/>
+        <path d="M192 260 Q198 255 204 260"/>
+      </g>
+
+      <!-- FAR HILLS (bg layer) -->
+      <ellipse cx="200"  cy="720" rx="380" ry="160" fill="#81C784" opacity=".6"/>
+      <ellipse cx="700"  cy="740" rx="480" ry="180" fill="#66BB6A" opacity=".6"/>
+      <ellipse cx="1250" cy="730" rx="420" ry="170" fill="#57A85B" opacity=".6"/>
+
+      <!-- NEAR HILLS -->
+      <ellipse cx="0"    cy="760" rx="320" ry="140" fill="#4CAF50"/>
+      <ellipse cx="480"  cy="770" rx="450" ry="155" fill="#43A047"/>
+      <ellipse cx="1000" cy="765" rx="460" ry="150" fill="#3D9643"/>
+      <ellipse cx="1400" cy="758" rx="320" ry="140" fill="#388E3C"/>
+
+      <!-- GRASS -->
+      <rect x="0" y="710" width="1400" height="110" fill="url(#grassG)"/>
+      <!-- Grass tufts -->
+      <g fill="#2E7D32" opacity=".5">
+        <ellipse cx="100"  cy="714" rx="18" ry="6"/>
+        <ellipse cx="300"  cy="712" rx="22" ry="5"/>
+        <ellipse cx="550"  cy="713" rx="16" ry="5"/>
+        <ellipse cx="800"  cy="712" rx="20" ry="6"/>
+        <ellipse cx="1050" cy="713" rx="18" ry="5"/>
+        <ellipse cx="1280" cy="714" rx="22" ry="6"/>
+      </g>
+
+      <!-- ═══ LEFT ACACIA TREE ═══ -->
+      <!-- Trunk -->
+      <path d="M90 700 Q80 620 95 550 Q100 510 90 480" stroke="#5D4037" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <!-- Branch left -->
+      <path d="M92 540 Q50 500 20 480" stroke="#5D4037" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <!-- Branch right -->
+      <path d="M93 555 Q140 510 170 500" stroke="#5D4037" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <!-- Canopy circles (flat top acacia) -->
+      <ellipse cx="90"  cy="465" rx="90" ry="28" fill="#2E7D32"/>
+      <ellipse cx="40"  cy="478" rx="55" ry="22" fill="#388E3C"/>
+      <ellipse cx="155" cy="490" rx="50" ry="20" fill="#388E3C"/>
+      <ellipse cx="90"  cy="452" rx="72" ry="22" fill="#43A047"/>
+      <ellipse cx="90"  cy="440" rx="50" ry="18" fill="#4CAF50"/>
+
+      <!-- MONKEY in left tree -->
+      <!-- Body -->
+      <ellipse cx="75" cy="488" rx="14" ry="13" fill="#6D4C41"/>
+      <!-- Tummy -->
+      <ellipse cx="75" cy="490" rx="9" ry="9" fill="#BCAAA4"/>
+      <!-- Head -->
+      <circle cx="75" cy="472" r="12" fill="#795548"/>
+      <!-- Face -->
+      <ellipse cx="75" cy="474" rx="8" ry="7" fill="#BCAAA4"/>
+      <!-- Eyes -->
+      <circle cx="71" cy="471" r="2.5" fill="#212121"/>
+      <circle cx="79" cy="471" r="2.5" fill="#212121"/>
+      <circle cx="71.5" cy="470.5" r=".8" fill="white"/>
+      <circle cx="79.5" cy="470.5" r=".8" fill="white"/>
+      <!-- Nose -->
+      <ellipse cx="75" cy="475" rx="2" ry="1.5" fill="#4E342E"/>
+      <!-- Smile -->
+      <path d="M71 478 Q75 481 79 478" fill="none" stroke="#4E342E" stroke-width="1.5" stroke-linecap="round"/>
+      <!-- Ears -->
+      <circle cx="63" cy="472" r="5" fill="#795548"/>
+      <circle cx="63" cy="472" r="3" fill="#BCAAA4"/>
+      <circle cx="87" cy="472" r="5" fill="#795548"/>
+      <circle cx="87" cy="472" r="3" fill="#BCAAA4"/>
+      <!-- Arms holding branch -->
+      <path d="M63 480 Q45 472 30 478" stroke="#6D4C41" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M87 480 Q105 472 115 476" stroke="#6D4C41" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <!-- Tail curling -->
+      <path d="M70 500 Q50 520 55 545 Q58 560 70 555" stroke="#6D4C41" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+      <!-- ═══ RIGHT ACACIA TREE ═══ -->
+      <!-- Trunk -->
+      <path d="M1320 700 Q1330 620 1315 550 Q1310 510 1320 480" stroke="#5D4037" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <!-- Branches -->
+      <path d="M1318 540 Q1360 500 1390 480" stroke="#5D4037" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <path d="M1317 555 Q1270 510 1240 500" stroke="#5D4037" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <!-- Canopy -->
+      <ellipse cx="1320" cy="465" rx="90" ry="28" fill="#2E7D32"/>
+      <ellipse cx="1370" cy="478" rx="55" ry="22" fill="#388E3C"/>
+      <ellipse cx="1255" cy="490" rx="50" ry="20" fill="#388E3C"/>
+      <ellipse cx="1320" cy="452" rx="72" ry="22" fill="#43A047"/>
+      <ellipse cx="1320" cy="440" rx="50" ry="18" fill="#4CAF50"/>
+
+      <!-- WOODEN SIGN right side -->
+      <!-- Post -->
+      <rect x="1168" y="645" width="14" height="70" rx="4" fill="#5D4037"/>
+      <rect x="1218" y="645" width="14" height="70" rx="4" fill="#5D4037"/>
+      <!-- Board -->
+      <rect x="1130" y="580" width="120" height="70" rx="8" fill="#A0522D"/>
+      <rect x="1130" y="580" width="120" height="70" rx="8" fill="none" stroke="#6D3B12" stroke-width="3"/>
+      <!-- Wood grain lines -->
+      <line x1="1135" y1="595" x2="1245" y2="595" stroke="#6D3B12" stroke-width="1.5" opacity=".4"/>
+      <line x1="1135" y1="610" x2="1245" y2="610" stroke="#6D3B12" stroke-width="1.5" opacity=".4"/>
+      <line x1="1135" y1="625" x2="1245" y2="625" stroke="#6D3B12" stroke-width="1.5" opacity=".4"/>
+      <line x1="1135" y1="640" x2="1245" y2="640" stroke="#6D3B12" stroke-width="1.5" opacity=".4"/>
+      <!-- FOX peeking left of sign -->
+      <!-- Body -->
+      <ellipse cx="1125" cy="590" rx="20" ry="18" fill="#E8740C"/>
+      <!-- Tummy -->
+      <ellipse cx="1125" cy="594" rx="13" ry="11" fill="#FFD27F"/>
+      <!-- Head -->
+      <circle cx="1125" cy="570" r="16" fill="#E8740C"/>
+      <!-- Face -->
+      <ellipse cx="1125" cy="572" rx="10" ry="9" fill="#FFD27F"/>
+      <!-- Fox ears (pointed) -->
+      <polygon points="1113,556 1118,572 1124,566" fill="#E8740C"/>
+      <polygon points="1113,556 1117,568 1122,564" fill="white"/>
+      <polygon points="1137,556 1132,572 1126,566" fill="#E8740C"/>
+      <polygon points="1137,556 1133,568 1128,564" fill="white"/>
+      <!-- Fox eyes -->
+      <circle cx="1120" cy="568" r="2.5" fill="#333"/>
+      <circle cx="1130" cy="568" r="2.5" fill="#333"/>
+      <circle cx="1120.5" cy="567.5" r=".8" fill="white"/>
+      <circle cx="1130.5" cy="567.5" r=".8" fill="white"/>
+      <!-- Fox nose -->
+      <ellipse cx="1125" cy="574" rx="2.5" ry="2" fill="#333"/>
+      <!-- Fox smile -->
+      <path d="M1121 577 Q1125 580 1129 577" fill="none" stroke="#333" stroke-width="1.5" stroke-linecap="round"/>
+
+      <!-- BEAR peeking right of sign -->
+      <ellipse cx="1265" cy="590" rx="20" ry="18" fill="#795548"/>
+      <ellipse cx="1265" cy="594" rx="12" ry="10" fill="#BCAAA4"/>
+      <circle cx="1265" cy="570" r="16" fill="#795548"/>
+      <!-- Ears -->
+      <circle cx="1252" cy="556" r="7" fill="#795548"/>
+      <circle cx="1252" cy="556" r="4.5" fill="#8D6E63"/>
+      <circle cx="1278" cy="556" r="7" fill="#795548"/>
+      <circle cx="1278" cy="556" r="4.5" fill="#8D6E63"/>
+      <!-- Muzzle -->
+      <ellipse cx="1265" cy="574" rx="9" ry="7" fill="#BCAAA4"/>
+      <!-- Eyes -->
+      <circle cx="1259" cy="568" r="2.5" fill="#212121"/>
+      <circle cx="1271" cy="568" r="2.5" fill="#212121"/>
+      <circle cx="1259.5" cy="567.5" r=".8" fill="white"/>
+      <circle cx="1271.5" cy="567.5" r=".8" fill="white"/>
+      <!-- Nose -->
+      <ellipse cx="1265" cy="572" rx="3" ry="2.5" fill="#212121"/>
+      <!-- Smile -->
+      <path d="M1261 577 Q1265 581 1269 577" fill="none" stroke="#5D4037" stroke-width="1.8" stroke-linecap="round"/>
+
+      <!-- Decorative flowers in grass -->
+      <g opacity=".8">
+        <circle cx="200" cy="718" r="5" fill="#FF8A80"/>
+        <circle cx="200" cy="718" r="2.5" fill="#FFD54F"/>
+        <circle cx="450" cy="715" r="5" fill="#F48FB1"/>
+        <circle cx="450" cy="715" r="2.5" fill="#FFD54F"/>
+        <circle cx="650" cy="717" r="5" fill="#80DEEA"/>
+        <circle cx="650" cy="717" r="2.5" fill="#FFD54F"/>
+        <circle cx="900" cy="716" r="5" fill="#CE93D8"/>
+        <circle cx="900" cy="716" r="2.5" fill="#FFD54F"/>
+        <circle cx="1100" cy="715" r="5" fill="#FF8A80"/>
+        <circle cx="1100" cy="715" r="2.5" fill="#FFD54F"/>
+      </g>
+
+      <!-- Path / road winding through scene -->
+      <path d="M500 820 Q550 780 600 760 Q700 730 780 720 Q900 710 1000 720 Q1100 730 1150 750 Q1200 780 1250 820"
+        stroke="#C8A96E" stroke-width="28" fill="none" opacity=".35" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- ── SCROLLABLE CONTENT ── -->
+  <div class="hs-content">
+
+    <!-- HEADER: Zebra + Banner + Elephant -->
+    <div class="hs-header">
+
+      <!-- ZEBRA CHARACTER (left) -->
+      <div class="hs-char left">
+        <svg width="100" height="116" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+          <!-- Shadow -->
+          <ellipse cx="50" cy="118" rx="30" ry="4" fill="rgba(0,0,0,.15)"/>
+          <!-- Body -->
+          <ellipse cx="50" cy="88" rx="30" ry="20" fill="#F5F5F5" stroke="#333" stroke-width="1.5"/>
+          <!-- Body stripes -->
+          <path d="M26 82 Q36 75 46 82" fill="none" stroke="#222" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M40 90 Q50 82 60 90" fill="none" stroke="#222" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M56 85 Q66 77 76 85" fill="none" stroke="#222" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Neck -->
+          <path d="M38 70 Q42 55 50 53 Q58 55 62 70" fill="#F5F5F5" stroke="#333" stroke-width="1.5"/>
+          <path d="M40 63 Q50 58 60 63" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/>
+          <!-- Head -->
+          <ellipse cx="50" cy="42" rx="20" ry="16" fill="#F5F5F5" stroke="#333" stroke-width="1.5"/>
+          <!-- Ears -->
+          <ellipse cx="35" cy="28" rx="6" ry="10" fill="#F5F5F5" stroke="#333" stroke-width="1.5"/>
+          <ellipse cx="35" cy="28" rx="3.5" ry="7" fill="#FFB3C6"/>
+          <ellipse cx="65" cy="28" rx="6" ry="10" fill="#F5F5F5" stroke="#333" stroke-width="1.5"/>
+          <ellipse cx="65" cy="28" rx="3.5" ry="7" fill="#FFB3C6"/>
+          <!-- Mane (mohawk) -->
+          <path d="M50 21 Q48 28 50 35" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M50 21 Q46 29 48 36" stroke="#555" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M50 21 Q54 29 52 36" stroke="#555" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <!-- Face stripes -->
+          <path d="M33 40 Q41 37 49 40" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/>
+          <path d="M35 48 Q43 45 51 48" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/>
+          <!-- Snout -->
+          <ellipse cx="50" cy="55" rx="10" ry="7" fill="#E8D5B7" stroke="#B8956A" stroke-width="1"/>
+          <ellipse cx="47" cy="57" rx="1.8" ry="2.2" fill="#9A7055"/>
+          <ellipse cx="53" cy="57" rx="1.8" ry="2.2" fill="#9A7055"/>
+          <!-- Eyes -->
+          <circle cx="42" cy="41" r="5" fill="white"/>
+          <circle cx="42" cy="41" r="3.2" fill="#212121"/>
+          <circle cx="43" cy="40" r="1.2" fill="white"/>
+          <circle cx="58" cy="41" r="5" fill="white"/>
+          <circle cx="58" cy="41" r="3.2" fill="#212121"/>
+          <circle cx="59" cy="40" r="1.2" fill="white"/>
+          <!-- Lashes -->
+          <path d="M38 37 L36 34" stroke="#333" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M41 36 L40 33" stroke="#333" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M55 37 L55 33" stroke="#333" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M59 37 L61 34" stroke="#333" stroke-width="1.2" stroke-linecap="round"/>
+          <!-- Blush -->
+          <ellipse cx="38" cy="47" rx="5" ry="3.5" fill="#FF8A80" opacity=".45"/>
+          <ellipse cx="62" cy="47" rx="5" ry="3.5" fill="#FF8A80" opacity=".45"/>
+          <!-- Smile -->
+          <path d="M44 60 Q50 64 56 60" fill="none" stroke="#A07550" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Legs -->
+          <rect x="29" y="104" width="10" height="14" rx="5" fill="#F5F5F5" stroke="#333" stroke-width="1.5"/>
+          <rect x="42" y="104" width="10" height="14" rx="5" fill="#F5F5F5" stroke="#333" stroke-width="1.5"/>
+          <rect x="55" y="104" width="10" height="14" rx="5" fill="#F5F5F5" stroke="#333" stroke-width="1.5"/>
+          <rect x="68" y="104" width="10" height="14" rx="5" fill="#F5F5F5" stroke="#333" stroke-width="1.5"/>
+          <!-- Leg stripes -->
+          <rect x="29" y="109" width="10" height="3" rx="1" fill="#222"/>
+          <rect x="42" y="109" width="10" height="3" rx="1" fill="#222"/>
+          <rect x="55" y="109" width="10" height="3" rx="1" fill="#222"/>
+          <rect x="68" y="109" width="10" height="3" rx="1" fill="#222"/>
+          <!-- Tail -->
+          <path d="M80 85 Q92 76 87 95" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="87" cy="95" rx="4" ry="4" fill="#555"/>
+        </svg>
+      </div>
+
+      <!-- BANNER TEXT -->
+      <div class="hs-banner">
+        <h1 class="hs-title">🌟 ¡BIENVENIDOS A AVENTURA DE APRENDIZAJE! 🌟</h1>
+        <div class="hs-tagline">
+          <span>✏️</span>
+          <span>¡Yareima travecedo!</span>
+          <span>🎒</span>
+        </div>
+      </div>
+
+      <!-- ELEPHANT CHARACTER (right) -->
+      <div class="hs-char right">
+        <svg width="110" height="116" viewBox="0 0 110 120" xmlns="http://www.w3.org/2000/svg">
+          <!-- Shadow -->
+          <ellipse cx="55" cy="118" rx="34" ry="4" fill="rgba(0,0,0,.15)"/>
+          <!-- Body -->
+          <ellipse cx="55" cy="88" rx="35" ry="27" fill="#B0BEC5" stroke="#78909C" stroke-width="1.5"/>
+          <!-- Head -->
+          <circle cx="55" cy="52" r="28" fill="#B0BEC5" stroke="#78909C" stroke-width="1.5"/>
+          <!-- Ears (big round) -->
+          <ellipse cx="20" cy="50" rx="20" ry="24" fill="#CFD8DC"/>
+          <ellipse cx="20" cy="50" rx="13" ry="17" fill="#FFCCBC" opacity=".55"/>
+          <ellipse cx="90" cy="50" rx="20" ry="24" fill="#CFD8DC"/>
+          <ellipse cx="90" cy="50" rx="13" ry="17" fill="#FFCCBC" opacity=".55"/>
+          <!-- Head (drawn on top of ears) -->
+          <circle cx="55" cy="52" r="26" fill="#CFD8DC"/>
+          <!-- Trunk (curving up for happy pose) -->
+          <path d="M46 77 Q32 92 30 108 Q28 122 42 119 Q54 116 50 103" fill="none"
+            stroke="#B0BEC5" stroke-width="10" stroke-linecap="round"/>
+          <path d="M46 77 Q32 92 30 108 Q28 122 42 119 Q54 116 50 103" fill="none"
+            stroke="#CFD8DC" stroke-width="7" stroke-linecap="round"/>
+          <!-- Trunk tip -->
+          <ellipse cx="46" cy="116" rx="5" ry="4" fill="#B0BEC5"/>
+          <!-- Eyes -->
+          <circle cx="44" cy="46" r="7" fill="white"/>
+          <circle cx="44" cy="46" r="4.5" fill="#212121"/>
+          <circle cx="45.5" cy="44.5" r="1.8" fill="white"/>
+          <circle cx="66" cy="46" r="7" fill="white"/>
+          <circle cx="66" cy="46" r="4.5" fill="#212121"/>
+          <circle cx="67.5" cy="44.5" r="1.8" fill="white"/>
+          <!-- Lashes -->
+          <path d="M40 40 L38 37" stroke="#546E7A" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M44 39 L43 35" stroke="#546E7A" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M62 39 L62 35" stroke="#546E7A" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M66 40 L68 37" stroke="#546E7A" stroke-width="1.2" stroke-linecap="round"/>
+          <!-- Blush cheeks -->
+          <ellipse cx="38" cy="56" rx="7" ry="4.5" fill="#FF8A80" opacity=".4"/>
+          <ellipse cx="72" cy="56" rx="7" ry="4.5" fill="#FF8A80" opacity=".4"/>
+          <!-- Smile -->
+          <path d="M46 65 Q55 70 64 65" fill="none" stroke="#78909C" stroke-width="2" stroke-linecap="round"/>
+          <!-- Legs -->
+          <rect x="26" y="107" width="15" height="12" rx="7" fill="#B0BEC5" stroke="#78909C" stroke-width="1.5"/>
+          <rect x="44" y="109" width="15" height="10" rx="7" fill="#B0BEC5" stroke="#78909C" stroke-width="1.5"/>
+          <rect x="62" y="109" width="15" height="10" rx="7" fill="#B0BEC5" stroke="#78909C" stroke-width="1.5"/>
+          <rect x="79" y="107" width="15" height="12" rx="7" fill="#B0BEC5" stroke="#78909C" stroke-width="1.5"/>
+          <!-- Tail -->
+          <path d="M90 84 Q102 73 97 90" fill="none" stroke="#90A4AE" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="97" cy="90" r="5" fill="#78909C"/>
+        </svg>
+      </div>
+    </div><!-- /.hs-header -->
+
+    <!-- GREETING -->
+    <p class="hs-greeting" id="greeting">¿Cuál es tu nombre, aventurero/a? 🧭</p>
+
+    <!-- NAME INPUT BOX -->
+    <div class="hs-name-box">
+      <div class="ns-title">
+        <span class="ns-pencil">✏️</span>
+        <span>ESCRIBE TU NOMBRE Y ENTRA</span>
+        <span class="ns-pencil">✏️</span>
+      </div>
+      <div class="ns-row">
+        <input id="student-name" class="hs-input" type="text"
+          placeholder="Tu nombre aquí..." maxlength="28"
+          onkeydown="if(event.key==='Enter') registerStudent()">
+        <button class="hs-btn-enter" onclick="registerStudent()">⭐ INGRESAR</button>
+      </div>
+    </div>
+
+    <!-- ACTIVITY CARDS -->
+    <div class="hs-cards-wrapper">
+
+      <!-- "¡COMIENZA AQUÍ!" arrow pointing at card 1 -->
+      <div class="start-arrow">
+        <div class="sa-label">⭐ ¡COMIENZA AQUÍ!</div>
+        <div class="sa-tri"></div>
+      </div>
+
+      <div class="hs-cards">
+
+        <!-- ── CARD 1: CONTEO (Blue) ── -->
+        <div class="hcard hcard-1" onclick="goTo('conteo')">
+          <div class="hcard-head">ACTIVIDAD DE CONTEO</div>
+          <div class="hcard-art">
+            <!-- Numbered stars row -->
+            <div class="cstar-row">
+              <div class="cstar"><div class="cstar-ico">⭐</div><div class="cstar-num">1</div></div>
+              <div class="cstar"><div class="cstar-ico">⭐</div><div class="cstar-num">2</div></div>
+              <div class="cstar"><div class="cstar-ico">⭐</div><div class="cstar-num">3</div></div>
+            </div>
+            <!-- Mini giraffe SVG -->
+            <svg width="58" height="90" viewBox="0 0 58 95" xmlns="http://www.w3.org/2000/svg" style="margin-top:4px">
+              <ellipse cx="29" cy="92" rx="15" ry="3" fill="rgba(0,0,0,.12)"/>
+              <ellipse cx="29" cy="80" rx="16" ry="12" fill="#FFB236" stroke="#A07010" stroke-width="1.2"/>
+              <ellipse cx="21" cy="75" rx="5" ry="4" fill="#8B4513" opacity=".5"/>
+              <ellipse cx="35" cy="82" rx="5" ry="4" fill="#8B4513" opacity=".5"/>
+              <rect x="21" y="34" width="14" height="50" rx="7" fill="#FFB236" stroke="#A07010" stroke-width="1.2"/>
+              <ellipse cx="26" cy="48" rx="3.5" ry="4.5" fill="#8B4513" opacity=".5"/>
+              <ellipse cx="34" cy="60" rx="3" ry="4" fill="#8B4513" opacity=".5"/>
+              <ellipse cx="26" cy="70" rx="3" ry="4" fill="#8B4513" opacity=".5"/>
+              <ellipse cx="29" cy="27" rx="13" ry="11" fill="#FFB236" stroke="#A07010" stroke-width="1.2"/>
+              <rect x="22" y="14" width="5" height="12" rx="2.5" fill="#A07010"/>
+              <circle cx="24.5" cy="13" r="3" fill="#8B4513"/>
+              <rect x="31" y="14" width="5" height="12" rx="2.5" fill="#A07010"/>
+              <circle cx="33.5" cy="13" r="3" fill="#8B4513"/>
+              <ellipse cx="17" cy="25" rx="4" ry="6" fill="#FFB236" stroke="#A07010" stroke-width="1"/>
+              <ellipse cx="41" cy="25" rx="4" ry="6" fill="#FFB236" stroke="#A07010" stroke-width="1"/>
+              <ellipse cx="29" cy="35" rx="7" ry="4.5" fill="#E89030"/>
+              <circle cx="26.5" cy="35" r="1.3" fill="#8B4513"/>
+              <circle cx="31.5" cy="35" r="1.3" fill="#8B4513"/>
+              <circle cx="23" cy="25" r="3.5" fill="white"/>
+              <circle cx="23" cy="25" r="2.2" fill="#212121"/>
+              <circle cx="23.6" cy="24.4" r=".7" fill="white"/>
+              <circle cx="35" cy="25" r="3.5" fill="white"/>
+              <circle cx="35" cy="25" r="2.2" fill="#212121"/>
+              <circle cx="35.6" cy="24.4" r=".7" fill="white"/>
+              <path d="M25 38 Q29 42 33 38" fill="none" stroke="#8B4513" stroke-width="1.3" stroke-linecap="round"/>
+              <rect x="18" y="88" width="7" height="6" rx="2" fill="#A07010"/>
+              <rect x="33" y="88" width="7" height="6" rx="2" fill="#A07010"/>
+            </svg>
+          </div>
+          <div class="hcard-foot">ACTIVIDAD DE CONTEO</div>
+        </div>
+
+        <!-- ── CARD 2: ANIMALES (Green) ── -->
+        <div class="hcard hcard-2" onclick="goTo('animales')">
+          <div class="hcard-head">CLASIFICACIÓN DE ANIMALES</div>
+          <div class="hcard-art">
+            <!-- Split scene preview: land vs sea -->
+            <div style="width:100%;height:38px;border-radius:10px;margin-bottom:6px;overflow:hidden;display:flex;">
+              <div style="flex:1;background:linear-gradient(180deg,#87CEEB 0%,#87CEEB 50%,#66BB6A 50%,#4CAF50 100%);position:relative;">
+                <span style="position:absolute;top:3px;right:4px;font-size:.65rem">🌿</span>
+                <span style="position:absolute;bottom:1px;left:4px;font-size:1rem">🌳</span>
+              </div>
+              <div style="flex:1;background:linear-gradient(180deg,#29B6F6 0%,#0277BD 100%);position:relative;">
+                <span style="position:absolute;top:3px;left:4px;font-size:.65rem">🌊</span>
+                <span style="position:absolute;bottom:2px;right:4px;font-size:1rem">🐚</span>
+              </div>
+            </div>
+            <!-- Animals row split -->
+            <div class="safari-row">
+              <div class="sani"><div class="sani-ico">🐄</div><div class="sani-lbl">Vaca</div></div>
+              <div class="sani"><div class="sani-ico">🐴</div><div class="sani-lbl">Caballo</div></div>
+              <div class="sani"><div class="sani-ico">🐬</div><div class="sani-lbl">Delfín</div></div>
+              <div class="sani"><div class="sani-ico">🦈</div><div class="sani-lbl">Tiburón</div></div>
+              <div class="sani"><div class="sani-ico">🐙</div><div class="sani-lbl">Pulpo</div></div>
+            </div>
+          </div>
+          <div class="hcard-foot">CLASIFICACIÓN DE ANIMALES</div>
+        </div>
+
+        <!-- ── CARD 3: VOCALES (Yellow) ── -->
+        <div class="hcard hcard-3" onclick="goTo('vocales')">
+          <div class="hcard-head">DIVIÉRTETE CON LAS VOCALES</div>
+          <div class="hcard-art">
+            <div class="vocal-cols">
+              <div class="vc">
+                <div class="vc-letter" style="background:#E53935;">A</div>
+                <div class="vc-icon">🌳</div>
+                <div class="vc-word">Árbol</div>
+              </div>
+              <div class="vc">
+                <div class="vc-letter" style="background:#039BE5;">E</div>
+                <div class="vc-icon">🐘</div>
+                <div class="vc-word">Elefante</div>
+              </div>
+              <div class="vc">
+                <div class="vc-letter" style="background:#43A047;">I</div>
+                <div class="vc-icon">🦎</div>
+                <div class="vc-word">Iguana</div>
+              </div>
+              <div class="vc">
+                <div class="vc-letter" style="background:#FB8C00;">O</div>
+                <div class="vc-icon">🐻</div>
+                <div class="vc-word">Oso</div>
+              </div>
+              <div class="vc">
+                <div class="vc-letter" style="background:#8E24AA;">U</div>
+                <div class="vc-icon">🍇</div>
+                <div class="vc-word">Uvas</div>
+              </div>
+            </div>
+          </div>
+          <div class="hcard-foot">DIVIÉRTETE CON LAS VOCALES</div>
+        </div>
+
+        <!-- ── CARD 4: INTRUSO (Orange) ── -->
+        <div class="hcard hcard-4" onclick="goTo('intruso')">
+          <div class="hcard-head">INTRUSO EN VOCALES</div>
+          <div class="hcard-art">
+            <div class="intruso-g">
+              <div class="ig-cell">
+                <div class="ig-emoji">✈️</div>
+                <div>AVIÓN</div>
+              </div>
+              <div class="ig-cell">
+                <div class="ig-emoji">🌈</div>
+                <div>ARCOÍRIS</div>
+              </div>
+              <div class="ig-cell">
+                <div class="ig-emoji">🌳</div>
+                <div>ÁRBOL</div>
+              </div>
+              <div class="ig-cell intruder">
+                <div class="ig-emoji">🐻</div>
+                <div style="display:flex;align-items:center;gap:2px">OSO<span class="ig-q">?</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="hcard-foot">INTRUSO EN VOCALES</div>
+        </div>
+
+      </div><!-- /.hs-cards -->
+    </div><!-- /.hs-cards-wrapper -->
+
+    <!-- FOOTER MENU -->
+    <div style="width:100%;max-width:700px;display:flex;flex-direction:column;align-items:center;gap:10px">
+      <!-- Participant pill / register button -->
+      <div id="participant-pill" class="participant-pill" onclick="openRegisterModal()" style="display:none">
+        <div class="pp-avatar" id="pp-avatar">🌟</div>
+        <div class="pp-info">
+          <span class="pp-name" id="pp-name">Participante</span>
+          <span class="pp-group" id="pp-group">Grupo</span>
+        </div>
+        <span style="font-size:.75rem;color:#7C3AED;font-weight:800;margin-left:4px">✏️ editar</span>
+      </div>
+      <button id="btn-register" class="hs-btn-enter" style="background:linear-gradient(135deg,#7C3AED,#A855F7);box-shadow:0 5px 18px rgba(124,58,237,.4)"
+        onclick="openRegisterModal()">✨ REGISTRARSE PARA JUGAR</button>
+
+      <div class="hs-footer">
+        <button class="hf-btn" onclick="openRegisterModal()">
+          <span class="hf-ico">✏️</span>REGISTRO
+        </button>
+        <button class="hf-btn" onclick="showStudents()">
+          <span class="hf-ico">🏆</span>PREMIOS
+        </button>
+        <button class="hf-btn" id="snd-btn" onclick="toggleSound()">
+          <span class="hf-ico">🔊</span>SONIDO
+        </button>
+        <button class="hf-btn" onclick="openTeacherModal()" style="color:#0F5A9E">
+          <span class="hf-ico">🎓</span>DOCENTE
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /.hs-content -->
+</div><!-- /#screen-home -->
+
+<!-- ================================================
+     CONTEO SCREEN
+================================================ -->
+<div id="screen-conteo" class="screen">
+  <div class="act-header">
+    <button class="btn-back" onclick="goHome()">← MENÚ</button>
+    <span class="act-name">🔢 CONTEO</span>
+    <span class="score-badge" id="conteo-score">⭐ 0 pts</span>
+  </div>
+  <p class="act-hint">¿Cuántos objetos ves en cada casilla? ¡Elige el número correcto!</p>
+  <div class="conteo-grid" id="conteo-grid"></div>
+  <div class="act-footer">
+    <button class="btn-act primary"   onclick="resetConteo()">🔄 Reiniciar</button>
+    <button class="btn-act secondary" onclick="showStudents()">👧👦 Estudiantes</button>
+  </div>
+  <div class="world-desc">
+    <div class="world-desc-title">📚 ¿Qué aprendo en el Mundo del Conteo?</div>
+    <div class="world-desc-body">
+      En este mundo, los niños y niñas desarrollan el <strong>pensamiento matemático inicial</strong> a través del conteo de objetos cotidianos representados con emojis. La actividad trabaja la <strong>correspondencia uno a uno</strong>, es decir, la habilidad de asociar cada objeto con un número de forma exacta. Los estudiantes observan grupos de elementos (frutas, animales, juguetes) y seleccionan el número correcto entre varias opciones. Esto fortalece la <strong>memoria visual</strong>, la <strong>atención sostenida</strong> y las bases del <strong>razonamiento numérico</strong>. ¡Contar es la primera puerta hacia las matemáticas!
+    </div>
+    <div class="world-desc-tags">
+      <span class="wd-tag">🔢 Números 1–6</span>
+      <span class="wd-tag">👁️ Percepción visual</span>
+      <span class="wd-tag">🧮 Matemáticas iniciales</span>
+      <span class="wd-tag">🎯 Correspondencia 1:1</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     ANIMALES SCREEN — RICH ILLUSTRATED SCENE
+================================================ -->
+<div id="screen-animales" class="screen">
+  <div class="act-header">
+    <button class="btn-back" onclick="goHome()">← MENÚ</button>
+    <span class="act-name">🦁 ANIMALES</span>
+    <span class="score-badge" id="anim-score">⭐ 0/8</span>
+  </div>
+  <p class="act-hint">¡Arrastra cada animal a su hábitat correcto! 🌿🌊</p>
+
+  <div class="anim-zones">
+
+    <!-- ══ HÁBITAT TERRESTRE ══ -->
+    <div class="hab-zone terrestre">
+
+      <!-- Rich farm illustration SVG -->
+      <div class="terrestre-scene">
+        <svg viewBox="0 0 600 420" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice" style="position:absolute;inset:0;width:100%;height:100%">
+          <!-- Sky gradient -->
+          <defs>
+            <linearGradient id="tSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#87CEEB"/>
+              <stop offset="100%" stop-color="#C5E8F5"/>
+            </linearGradient>
+            <linearGradient id="tGrass" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#5CB85C"/>
+              <stop offset="100%" stop-color="#3A7A3A"/>
+            </linearGradient>
+            <linearGradient id="tHill1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#66BB6A"/>
+              <stop offset="100%" stop-color="#43A047"/>
+            </linearGradient>
+            <linearGradient id="tHill2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#81C784"/>
+              <stop offset="100%" stop-color="#4CAF50"/>
+            </linearGradient>
+            <radialGradient id="tSun" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFF176"/>
+              <stop offset="60%" stop-color="#FFD54F"/>
+              <stop offset="100%" stop-color="#FFA000" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Sky -->
+          <rect width="600" height="420" fill="url(#tSky)"/>
+
+          <!-- Sun -->
+          <circle cx="520" cy="60" r="38" fill="url(#tSun)"/>
+          <circle cx="520" cy="60" r="28" fill="#FFD54F"/>
+          <!-- Sun rays -->
+          <g stroke="#FFD54F" stroke-width="3" opacity=".6">
+            <line x1="520" y1="12" x2="520" y2="4"/>
+            <line x1="520" y1="108" x2="520" y2="116"/>
+            <line x1="472" y1="60" x2="464" y2="60"/>
+            <line x1="568" y1="60" x2="576" y2="60"/>
+            <line x1="486" y1="26" x2="480" y2="20"/>
+            <line x1="554" y1="94" x2="560" y2="100"/>
+            <line x1="554" y1="26" x2="560" y2="20"/>
+            <line x1="486" y1="94" x2="480" y2="100"/>
+          </g>
+
+          <!-- Clouds -->
+          <g opacity=".9">
+            <!-- Cloud 1 -->
+            <ellipse cx="80" cy="70" rx="40" ry="22" fill="white"/>
+            <ellipse cx="55" cy="78" rx="28" ry="16" fill="white"/>
+            <ellipse cx="110" cy="76" rx="30" ry="18" fill="white"/>
+            <!-- Cloud 2 -->
+            <ellipse cx="250" cy="50" rx="35" ry="19" fill="white"/>
+            <ellipse cx="228" cy="58" rx="24" ry="14" fill="white"/>
+            <ellipse cx="276" cy="57" rx="26" ry="15" fill="white"/>
+            <!-- Cloud 3 -->
+            <ellipse cx="400" cy="75" rx="30" ry="17" fill="white"/>
+            <ellipse cx="378" cy="82" rx="22" ry="13" fill="white"/>
+            <ellipse cx="422" cy="80" rx="22" ry="14" fill="white"/>
+          </g>
+
+          <!-- Back hills -->
+          <ellipse cx="150" cy="260" rx="200" ry="80" fill="url(#tHill2)"/>
+          <ellipse cx="460" cy="270" rx="200" ry="75" fill="url(#tHill1)"/>
+          <ellipse cx="300" cy="280" rx="180" ry="65" fill="#5CB85C"/>
+
+          <!-- Ground -->
+          <rect x="0" y="280" width="600" height="140" fill="url(#tGrass)"/>
+
+          <!-- Ground texture strips -->
+          <ellipse cx="120" cy="282" rx="120" ry="8" fill="#4CAF50" opacity=".6"/>
+          <ellipse cx="450" cy="282" rx="130" ry="7" fill="#4CAF50" opacity=".6"/>
+
+          <!-- Wooden fence -->
+          <!-- Posts -->
+          <g fill="#8B6914" stroke="#5D4037" stroke-width="1">
+            <rect x="60" y="290" width="8" height="55" rx="2"/>
+            <rect x="120" y="290" width="8" height="55" rx="2"/>
+            <rect x="180" y="290" width="8" height="55" rx="2"/>
+            <rect x="240" y="290" width="8" height="55" rx="2"/>
+            <rect x="300" y="290" width="8" height="55" rx="2"/>
+            <rect x="360" y="290" width="8" height="55" rx="2"/>
+            <rect x="420" y="290" width="8" height="55" rx="2"/>
+            <rect x="480" y="290" width="8" height="55" rx="2"/>
+            <rect x="540" y="290" width="8" height="55" rx="2"/>
+          </g>
+          <!-- Rails -->
+          <rect x="58" y="300" width="490" height="7" rx="3" fill="#A0740C"/>
+          <rect x="58" y="320" width="490" height="7" rx="3" fill="#A0740C"/>
+          <rect x="58" y="340" width="490" height="7" rx="3" fill="#A0740C"/>
+
+          <!-- BARN -->
+          <!-- Barn body -->
+          <rect x="30" y="200" width="120" height="90" rx="3" fill="#C0392B"/>
+          <!-- Barn roof -->
+          <polygon points="20,200 90,140 160,200" fill="#922B21"/>
+          <!-- Barn door -->
+          <rect x="75" y="240" width="30" height="50" rx="2" fill="#7B3F00"/>
+          <line x1="90" y1="240" x2="90" y2="290" stroke="#5D2E00" stroke-width="2"/>
+          <!-- Barn windows -->
+          <rect x="40" y="220" width="25" height="20" rx="3" fill="#F0DC82"/>
+          <rect x="115" y="220" width="25" height="20" rx="3" fill="#F0DC82"/>
+          <line x1="52" y1="220" x2="52" y2="240" stroke="#C8A800" stroke-width="1.5"/>
+          <line x1="127" y1="220" x2="127" y2="240" stroke="#C8A800" stroke-width="1.5"/>
+          <!-- Barn roof accent -->
+          <circle cx="90" cy="148" r="7" fill="#F0DC82"/>
+          <!-- Hay bale -->
+          <ellipse cx="170" cy="285" rx="18" ry="12" fill="#DEB887"/>
+          <ellipse cx="170" cy="285" rx="18" ry="12" fill="none" stroke="#C8A000" stroke-width="2"/>
+          <line x1="152" y1="280" x2="188" y2="280" stroke="#C8A000" stroke-width="1.5"/>
+          <line x1="152" y1="285" x2="188" y2="285" stroke="#C8A000" stroke-width="1.5"/>
+          <line x1="152" y1="290" x2="188" y2="290" stroke="#C8A000" stroke-width="1.5"/>
+
+          <!-- Apple trees (right side) -->
+          <!-- Tree 1 trunk -->
+          <rect x="390" y="230" width="14" height="60" rx="5" fill="#795548"/>
+          <!-- Tree 1 canopy layers -->
+          <circle cx="397" cy="210" r="32" fill="#2E7D32"/>
+          <circle cx="375" cy="225" r="22" fill="#388E3C"/>
+          <circle cx="418" cy="222" r="22" fill="#388E3C"/>
+          <circle cx="397" cy="198" r="24" fill="#43A047"/>
+          <!-- Tree 1 apples -->
+          <circle cx="383" cy="210" r="5" fill="#E53935"/>
+          <circle cx="397" cy="205" r="5" fill="#FF5252"/>
+          <circle cx="410" cy="212" r="5" fill="#C62828"/>
+          <circle cx="388" cy="222" r="4" fill="#E53935"/>
+          <circle cx="407" cy="218" r="4" fill="#FF5252"/>
+
+          <!-- Tree 2 trunk -->
+          <rect x="470" y="240" width="12" height="50" rx="4" fill="#795548"/>
+          <!-- Tree 2 canopy -->
+          <circle cx="476" cy="222" r="28" fill="#1B5E20"/>
+          <circle cx="456" cy="234" r="20" fill="#2E7D32"/>
+          <circle cx="496" cy="231" r="19" fill="#2E7D32"/>
+          <circle cx="476" cy="212" r="22" fill="#388E3C"/>
+          <!-- Tree 2 apples -->
+          <circle cx="464" cy="218" r="4" fill="#E53935"/>
+          <circle cx="478" cy="212" r="4" fill="#FF5252"/>
+          <circle cx="490" cy="222" r="4" fill="#C62828"/>
+
+          <!-- Flower patches -->
+          <g>
+            <!-- Row of flowers near fence -->
+            <circle cx="200" cy="278" r="5" fill="#FF8A80"/>
+            <circle cx="200" cy="278" r="2.5" fill="#FFD54F"/>
+            <rect x="199" y="278" width="2" height="8" fill="#2E7D32"/>
+
+            <circle cx="225" cy="276" r="5" fill="#F48FB1"/>
+            <circle cx="225" cy="276" r="2.5" fill="#FFECB3"/>
+            <rect x="224" y="276" width="2" height="9" fill="#2E7D32"/>
+
+            <circle cx="350" cy="277" r="5" fill="#80DEEA"/>
+            <circle cx="350" cy="277" r="2.5" fill="#FFD54F"/>
+            <rect x="349" y="277" width="2" height="8" fill="#2E7D32"/>
+
+            <circle cx="375" cy="275" r="4" fill="#CE93D8"/>
+            <circle cx="375" cy="275" r="2" fill="#FFD54F"/>
+            <rect x="374" y="275" width="2" height="7" fill="#2E7D32"/>
+
+            <circle cx="440" cy="278" r="5" fill="#FFCC80"/>
+            <circle cx="440" cy="278" r="2.5" fill="#FF8F00"/>
+            <rect x="439" y="278" width="2" height="9" fill="#2E7D32"/>
+
+            <circle cx="510" cy="276" r="5" fill="#FF8A80"/>
+            <circle cx="510" cy="276" r="2.5" fill="#FFD54F"/>
+            <rect x="509" y="276" width="2" height="8" fill="#2E7D32"/>
+          </g>
+
+          <!-- Grass tufts -->
+          <g fill="#2E7D32" opacity=".5">
+            <ellipse cx="200" cy="286" rx="14" ry="4"/>
+            <ellipse cx="330" cy="284" rx="16" ry="4"/>
+            <ellipse cx="455" cy="285" rx="12" ry="3"/>
+            <ellipse cx="550" cy="285" rx="14" ry="4"/>
+          </g>
+
+          <!-- Small bird on fence -->
+          <ellipse cx="300" cy="283" rx="7" ry="5" fill="#FF7043"/>
+          <circle cx="300" cy="278" r="4.5" fill="#FF7043"/>
+          <circle cx="302" cy="277" r="1.5" fill="#212121"/>
+          <polygon points="295,279 298,281 295,283" fill="#FFD54F"/>
+          <path d="M307 278 Q313 274 309 280" fill="#FF7043" stroke="none"/>
+
+          <!-- Path/road winding -->
+          <path d="M200 420 Q230 380 260 360 Q300 340 340 345 Q380 350 410 370 Q440 390 460 420"
+            stroke="#D2B48C" stroke-width="22" fill="none" opacity=".4" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="hab-label">🌿 HÁBITAT TERRESTRE</div>
+      <div class="drop-zone" id="drop-terrestre" data-zone="terrestre"></div>
+    </div>
+
+    <!-- ══ HÁBITAT ACUÁTICO ══ -->
+    <div class="hab-zone acuatico">
+
+      <!-- Rich underwater illustration SVG -->
+      <div class="aquatic-scene">
+        <svg viewBox="0 0 600 420" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice" style="position:absolute;inset:0;width:100%;height:100%">
+          <defs>
+            <linearGradient id="aSea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#81D4FA"/>
+              <stop offset="25%" stop-color="#29B6F6"/>
+              <stop offset="55%" stop-color="#0277BD"/>
+              <stop offset="100%" stop-color="#003366"/>
+            </linearGradient>
+            <radialGradient id="aGlow1" cx="30%" cy="40%" r="40%">
+              <stop offset="0%" stop-color="#00E5FF" stop-opacity=".15"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+            <radialGradient id="aGlow2" cx="70%" cy="60%" r="35%">
+              <stop offset="0%" stop-color="#00B0FF" stop-opacity=".12"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Sea background -->
+          <rect width="600" height="420" fill="url(#aSea)"/>
+          <!-- Glow effects -->
+          <rect width="600" height="420" fill="url(#aGlow1)"/>
+          <rect width="600" height="420" fill="url(#aGlow2)"/>
+
+          <!-- Surface ripple / water line -->
+          <path d="M0 0 Q75 12 150 5 Q225 -2 300 8 Q375 18 450 5 Q525 -4 600 8 L600 28 Q525 16 450 25 Q375 34 300 24 Q225 14 150 22 Q75 30 0 20 Z" fill="rgba(255,255,255,.18)"/>
+          <path d="M0 18 Q75 28 150 22 Q225 16 300 24 Q375 32 450 22 Q525 12 600 24 L600 35 Q525 25 450 35 Q375 45 300 35 Q225 25 150 32 Q75 39 0 30 Z" fill="rgba(255,255,255,.1)"/>
+
+          <!-- Light rays from surface -->
+          <g opacity=".18">
+            <path d="M80 0 L40 420" stroke="#87CEEB" stroke-width="18" stroke-linecap="round"/>
+            <path d="M160 0 L130 420" stroke="#87CEEB" stroke-width="12" stroke-linecap="round"/>
+            <path d="M280 0 L260 420" stroke="#87CEEB" stroke-width="20" stroke-linecap="round"/>
+            <path d="M420 0 L400 420" stroke="#87CEEB" stroke-width="10" stroke-linecap="round"/>
+            <path d="M530 0 L560 420" stroke="#87CEEB" stroke-width="15" stroke-linecap="round"/>
+          </g>
+
+          <!-- Bubbles floating up -->
+          <g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" opacity=".8">
+            <circle cx="45" cy="320" r="6"/>
+            <circle cx="52" cy="290" r="4"/>
+            <circle cx="38" cy="260" r="7"/>
+            <circle cx="58" cy="230" r="3"/>
+            <circle cx="140" cy="350" r="5"/>
+            <circle cx="150" cy="310" r="3"/>
+            <circle cx="135" cy="275" r="6"/>
+            <circle cx="300" cy="330" r="4"/>
+            <circle cx="312" cy="295" r="6"/>
+            <circle cx="290" cy="260" r="3"/>
+            <circle cx="480" cy="360" r="5"/>
+            <circle cx="490" cy="325" r="3"/>
+            <circle cx="470" cy="290" r="7"/>
+            <circle cx="550" cy="340" r="4"/>
+            <circle cx="560" cy="305" r="5"/>
+          </g>
+          <!-- Bubble highlights -->
+          <g fill="rgba(255,255,255,.35)">
+            <circle cx="43" cy="317" r="2"/>
+            <circle cx="37" cy="257" r="2.5"/>
+            <circle cx="133" cy="272" r="2"/>
+            <circle cx="297" cy="325" r="1.5"/>
+            <circle cx="308" cy="291" r="2"/>
+            <circle cx="477" cy="287" r="2.5"/>
+          </g>
+
+          <!-- Sandy bottom -->
+          <ellipse cx="300" cy="430" rx="330" ry="55" fill="#C8A96E"/>
+          <!-- Sand ripples -->
+          <path d="M0 410 Q75 402 150 410 Q225 418 300 410 Q375 402 450 410 Q525 418 600 410" stroke="#B8956A" stroke-width="2" fill="none" opacity=".5"/>
+          <path d="M0 418 Q75 410 150 418 Q225 426 300 418 Q375 410 450 418 Q525 426 600 418" stroke="#B8956A" stroke-width="2" fill="none" opacity=".4"/>
+
+          <!-- Seaweed left cluster -->
+          <g fill="none" stroke-linecap="round">
+            <path d="M30 420 Q20 385 35 360 Q50 335 30 310 Q15 285 32 260" stroke="#1B5E20" stroke-width="7"/>
+            <path d="M30 420 Q42 385 28 360 Q14 335 32 310 Q48 285 30 260" stroke="#2E7D32" stroke-width="5"/>
+            <path d="M55 420 Q45 390 58 368 Q70 345 52 320 Q36 296 54 272" stroke="#1B5E20" stroke-width="6"/>
+            <path d="M55 420 Q65 390 52 368 Q40 345 56 320 Q72 296 54 272" stroke="#388E3C" stroke-width="4"/>
+            <path d="M78 420 Q68 395 80 375 Q92 355 74 330" stroke="#2E7D32" stroke-width="5"/>
+          </g>
+
+          <!-- Seaweed right cluster -->
+          <g fill="none" stroke-linecap="round">
+            <path d="M530 420 Q518 388 532 363 Q548 338 528 312 Q510 288 530 262" stroke="#1B5E20" stroke-width="7"/>
+            <path d="M530 420 Q544 388 530 363 Q516 338 534 312 Q552 288 530 262" stroke="#2E7D32" stroke-width="5"/>
+            <path d="M558 420 Q548 392 562 370 Q576 348 558 322 Q542 298 560 275" stroke="#1B5E20" stroke-width="6"/>
+            <path d="M558 420 Q570 392 556 370 Q542 348 560 322 Q578 298 558 275" stroke="#388E3C" stroke-width="4"/>
+          </g>
+
+          <!-- Seaweed center cluster -->
+          <g fill="none" stroke-linecap="round">
+            <path d="M260 420 Q250 392 264 368 Q278 344 260 320" stroke="#33691E" stroke-width="5"/>
+            <path d="M280 420 Q270 395 283 373 Q296 350 278 326 Q262 302 280 280" stroke="#2E7D32" stroke-width="6"/>
+            <path d="M280 420 Q292 395 279 373 Q266 350 282 326 Q298 302 280 280" stroke="#388E3C" stroke-width="4"/>
+          </g>
+
+          <!-- Coral 1 (left-center) -->
+          <g>
+            <path d="M100 420 L100 370 L85 340 M100 370 L115 342 M100 370 L100 338 M85 340 L72 318 M85 340 L92 315 M115 342 L108 318 M115 342 L128 316 M100 338 L90 310 M100 338 L110 312" stroke="#E65100" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <!-- Coral tops (polyps) -->
+            <circle cx="72" cy="316" r="6" fill="#FF7043"/>
+            <circle cx="92" cy="313" r="5" fill="#FF8A65"/>
+            <circle cx="108" cy="316" r="6" fill="#FF7043"/>
+            <circle cx="128" cy="314" r="5" fill="#FF8A65"/>
+            <circle cx="90" cy="308" r="5" fill="#FFAB40"/>
+            <circle cx="110" cy="310" r="6" fill="#FF7043"/>
+          </g>
+
+          <!-- Coral 2 (pink, right side) -->
+          <g>
+            <path d="M450 420 L450 365 L432 330 M450 365 L468 332 M450 365 L450 328 M432 330 L416 305 M432 330 L436 300 M468 332 L460 305 M468 332 L484 308 M450 328 L438 298 M450 328 L462 300" stroke="#AD1457" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <circle cx="416" cy="303" r="6" fill="#F06292"/>
+            <circle cx="436" cy="298" r="5" fill="#EC407A"/>
+            <circle cx="460" cy="303" r="6" fill="#F06292"/>
+            <circle cx="484" cy="306" r="5" fill="#EC407A"/>
+            <circle cx="438" cy="296" r="5" fill="#F48FB1"/>
+            <circle cx="462" cy="298" r="6" fill="#F06292"/>
+          </g>
+
+          <!-- Coral 3 (purple, far right) -->
+          <g>
+            <path d="M570 420 L570 375 L555 348 M570 375 L585 350 M570 375 L570 345 M555 348 L543 325 M555 348 L548 320 M585 350 L578 322 M585 350 L596 326 M570 345 L560 318 M570 345 L580 320" stroke="#6A1B9A" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <circle cx="543" cy="323" r="5" fill="#BA68C8"/>
+            <circle cx="548" cy="318" r="4" fill="#CE93D8"/>
+            <circle cx="578" cy="320" r="5" fill="#BA68C8"/>
+            <circle cx="596" cy="324" r="4" fill="#9C27B0"/>
+            <circle cx="560" cy="316" r="4" fill="#CE93D8"/>
+            <circle cx="580" cy="318" r="5" fill="#BA68C8"/>
+          </g>
+
+          <!-- Treasure chest -->
+          <g>
+            <rect x="190" y="385" width="50" height="32" rx="4" fill="#795548"/>
+            <rect x="190" y="385" width="50" height="16" rx="4" fill="#A0522D"/>
+            <!-- Chest lid arc -->
+            <path d="M190 401 Q215 390 240 401" fill="#8B4513" stroke="#5D4037" stroke-width="1.5"/>
+            <!-- Metal bands -->
+            <rect x="190" y="390" width="50" height="4" rx="1" fill="#FFD700" opacity=".8"/>
+            <rect x="212" y="385" width="6" height="32" rx="1" fill="#FFD700" opacity=".8"/>
+            <!-- Keyhole -->
+            <circle cx="215" cy="405" r="4" fill="#B8860B"/>
+            <rect x="213" y="405" width="4" height="6" fill="#B8860B"/>
+          </g>
+
+          <!-- Starfish on sand -->
+          <g>
+            <polygon points="350,415 355,398 365,410 353,402 368,402" fill="#FF7043" transform="rotate(20,358,408)"/>
+            <circle cx="358" cy="408" r="5" fill="#FF8A65"/>
+          </g>
+
+          <!-- Sea anemone -->
+          <g>
+            <rect x="380" y="405" width="10" height="18" rx="4" fill="#E91E63"/>
+            <ellipse cx="385" cy="405" rx="18" ry="8" fill="none"/>
+            <path d="M367 405 Q372 396 378 405" stroke="#F48FB1" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M372 401 Q378 392 384 401" stroke="#EC407A" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M378 399 Q385 390 391 399" stroke="#F48FB1" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M384 401 Q390 392 396 401" stroke="#EC407A" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M389 405 Q395 396 401 405" stroke="#F48FB1" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </g>
+
+          <!-- Small fish decorations (background) -->
+          <!-- Fish 1 -->
+          <g transform="translate(170,200)">
+            <ellipse cx="0" cy="0" rx="15" ry="8" fill="#FFB300"/>
+            <polygon points="-15,-7 -25,0 -15,7" fill="#FF8F00"/>
+            <circle cx="8" cy="-2" r="2.5" fill="#333"/>
+            <path d="M-8 -6 Q0 -10 8 -6" fill="#FFA000" stroke="none"/>
+            <circle cx="8.5" cy="-2.5" r=".8" fill="white"/>
+          </g>
+          <!-- Fish 2 -->
+          <g transform="translate(430,160) scale(-1,1)">
+            <ellipse cx="0" cy="0" rx="12" ry="6" fill="#26C6DA"/>
+            <polygon points="-12,-5 -20,0 -12,5" fill="#0097A7"/>
+            <circle cx="6" cy="-1" r="2" fill="#333"/>
+            <circle cx="6.5" cy="-1.5" r=".7" fill="white"/>
+          </g>
+          <!-- Fish 3 (tiny) -->
+          <g transform="translate(340,240)">
+            <ellipse cx="0" cy="0" rx="9" ry="5" fill="#AB47BC"/>
+            <polygon points="-9,-4 -15,0 -9,4" fill="#7B1FA2"/>
+            <circle cx="4" cy="-1" r="1.8" fill="#333"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="hab-label">🌊 HÁBITAT ACUÁTICO</div>
+      <div class="drop-zone" id="drop-acuatico" data-zone="acuatico"></div>
+    </div>
+
+  </div><!-- /.anim-zones -->
+
+  <div class="animals-bank" id="anim-bank"></div>
+  <div class="act-footer">
+    <button class="btn-act primary"   onclick="resetAnimales()">🔄 Reiniciar</button>
+    <button class="btn-act secondary" onclick="showStudents()">👧👦 Estudiantes</button>
+  </div>
+  <div class="world-desc">
+    <div class="world-desc-title">🦁 ¿Qué aprendo en el Mundo de los Animales?</div>
+    <div class="world-desc-body">
+      El Mundo de los Animales desarrolla la <strong>clasificación y categorización</strong>, habilidades cognitivas fundamentales en la educación inicial. Los estudiantes arrastran animales hacia su hábitat correcto: <em>terrestre</em> o <em>acuático</em>. Esta actividad promueve el aprendizaje sobre la <strong>naturaleza y el medio ambiente</strong>, la mecánica del <strong>arrastre táctil</strong> (drag & drop) para dispositivos, y refuerza vocabulario científico básico. El juego estimula la <strong>toma de decisiones</strong> y la <strong>resolución de problemas</strong> al corregir errores de forma inmediata con retroalimentación visual y sonora. ¡La ciencia empieza con observar el mundo!
+    </div>
+    <div class="world-desc-tags">
+      <span class="wd-tag">🌿 Ciencias naturales</span>
+      <span class="wd-tag">🐟 Hábitats animales</span>
+      <span class="wd-tag">🖐️ Motricidad fina</span>
+      <span class="wd-tag">🧠 Clasificación</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     VOCALES SCREEN
+================================================ -->
+<div id="screen-vocales" class="screen">
+  <div class="act-header">
+    <button class="btn-back" onclick="goHome()">← MENÚ</button>
+    <span class="act-name">🔤 VOCALES</span>
+    <span class="score-badge" id="voc-score">⭐ 0/5</span>
+  </div>
+  <div class="vocales-layout">
+    <div class="vocales-board" id="voc-board"></div>
+    <div class="owl-wrap">
+      <div class="owl-char">🦉</div>
+      <div class="speech-bub" id="owl-msg">¡Hola! Soy el Búho Profesor. ¡Arrastra las vocales a su lugar!</div>
+    </div>
+  </div>
+  <div class="vocales-bank" id="voc-bank"></div>
+  <div class="act-footer">
+    <button class="btn-act primary"   onclick="resetVocales()">🔄 Reiniciar</button>
+    <button class="btn-act secondary" onclick="showStudents()">👧👦 Estudiantes</button>
+  </div>
+  <div class="world-desc">
+    <div class="world-desc-title">🔤 ¿Qué aprendo en el Mundo de las Vocales?</div>
+    <div class="world-desc-body">
+      En este mundo, los estudiantes refuerzan el conocimiento de las <strong>cinco vocales del español: A, E, I, O, U</strong>. Mediante el arrastre de fichas coloridas hacia su ranura correspondiente, se trabaja la <strong>conciencia fonológica</strong> —la capacidad de identificar y manipular los sonidos del lenguaje—. Cada vocal está acompañada de un emoji representativo para reforzar la <strong>asociación letra–imagen–palabra</strong>. Esta metodología visual y kinestésica es clave en el aprendizaje de la lectoescritura inicial. El Búho Profesor guía a los estudiantes con mensajes positivos que refuerzan la <strong>autoestima y la motivación</strong> al aprender.
+    </div>
+    <div class="world-desc-tags">
+      <span class="wd-tag">🔠 Lectoescritura</span>
+      <span class="wd-tag">🎵 Conciencia fonológica</span>
+      <span class="wd-tag">🖼️ Asociación letra-imagen</span>
+      <span class="wd-tag">A E I O U</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     INTRUSO SCREEN
+================================================ -->
+<div id="screen-intruso" class="screen">
+  <div class="act-header">
+    <button class="btn-back" onclick="goHome()">← MENÚ</button>
+    <span class="act-name">❓ EL INTRUSO</span>
+    <span class="score-badge" id="int-score">⭐ 0 pts</span>
+  </div>
+  <div class="intruso-wrap">
+    <div class="intruso-big-title">🔍 ENCUENTRA EL INTRUSO</div>
+    <p class="act-hint" style="padding:0;margin-bottom:4px">
+      Toca el objeto que NO empieza con esa vocal. ¡Encuentra al intruso!
+    </p>
+    <div id="int-rows"></div>
+  </div>
+  <div class="act-footer">
+    <button class="btn-act primary"   onclick="resetIntruso()">🔄 Reiniciar</button>
+    <button class="btn-act secondary" onclick="showStudents()">👧👦 Estudiantes</button>
+  </div>
+  <div class="world-desc">
+    <div class="world-desc-title">❓ ¿Qué aprendo en el Mundo del Intruso?</div>
+    <div class="world-desc-body">
+      El Mundo del Intruso combina el aprendizaje de las <strong>vocales</strong> con el desarrollo del <strong>pensamiento crítico y lógico</strong>. Se presenta una fila de objetos, la mayoría comenzando con la misma vocal, y el estudiante debe identificar cuál <em>NO pertenece</em> al grupo. Esta actividad trabaja la <strong>discriminación auditiva y visual</strong>, la <strong>detección de patrones</strong> y el razonamiento por eliminación. Es especialmente efectiva para reforzar que las palabras tienen un <em>sonido inicial</em> (onset) que las define. El juego promueve la <strong>atención selectiva</strong> y enseña a los niños a <em>pensar antes de responder</em>, habilidades transversales en todas las áreas del aprendizaje.
+    </div>
+    <div class="world-desc-tags">
+      <span class="wd-tag">🔍 Pensamiento crítico</span>
+      <span class="wd-tag">🎵 Sonido inicial (onset)</span>
+      <span class="wd-tag">🧩 Razonamiento lógico</span>
+      <span class="wd-tag">🎯 Atención selectiva</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     JAVASCRIPT
+================================================ -->
+<script>
+/* ============================================================
+   BrilloInfantil: Arrastra y Aprende — Complete Game Logic
+   - 4 activities: Conteo, Animales, Vocales, Intruso
+   - Sound (Web Audio API), Confetti, localStorage
+   - Student ranking modal
+============================================================ */
+
+// ── GLOBAL STATE ──────────────────────────────────────────
+let currentStudent = localStorage.getItem('bri_student') || '';
+let soundOn = true;
+
+// Per-activity score objects (reset on each init)
+let S = {
+  conteo:  { pts: 0, errors: 0, ok: 0, total: 6 },
+  animales:{ pts: 0, errors: 0, ok: 0, total: 8 },
+  vocales: { pts: 0, errors: 0, ok: 0, total: 5 },
+  intruso: { pts: 0, errors: 0, ok: 0, total: 5 },
+};
+
+// ── ACTIVITY DATA ─────────────────────────────────────────
+
+const CONTEO = [
+  { id:1, e:'🍎', n:3, opts:[2,3,5], ans:3 },
+  { id:2, e:'⭐', n:5, opts:[3,5,6], ans:5 },
+  { id:3, e:'🐶', n:2, opts:[1,2,4], ans:2 },
+  { id:4, e:'🌸', n:4, opts:[3,4,7], ans:4 },
+  { id:5, e:'🚗', n:6, opts:[4,6,8], ans:6 },
+  { id:6, e:'🦋', n:1, opts:[1,3,5], ans:1 },
+];
+
+const ANIMALES = [
+  { id:'perro',    name:'Perro',    e:'🐕', hab:'terrestre' },
+  { id:'pez',      name:'Pez',      e:'🐟', hab:'acuatico'  },
+  { id:'vaca',     name:'Vaca',     e:'🐄', hab:'terrestre' },
+  { id:'delfin',   name:'Delfín',   e:'🐬', hab:'acuatico'  },
+  { id:'gato',     name:'Gato',     e:'🐈', hab:'terrestre' },
+  { id:'pulpo',    name:'Pulpo',    e:'🐙', hab:'acuatico'  },
+  { id:'caballo',  name:'Caballo',  e:'🐴', hab:'terrestre' },
+  { id:'tiburon',  name:'Tiburón',  e:'🦈', hab:'acuatico'  },
+];
+
+const VOCALES = [
+  { v:'A', word:'Árbol',    e:'🌳', col:'#EF9A9A', bg:'#FFCDD2' },
+  { v:'E', word:'Elefante', e:'🐘', col:'#90CAF9', bg:'#BBDEFB' },
+  { v:'I', word:'Iguana',   e:'🦎', col:'#A5D6A7', bg:'#C8E6C9' },
+  { v:'O', word:'Oso',      e:'🐻', col:'#FFB74D', bg:'#FFE0B2' },
+  { v:'U', word:'Uvas',     e:'🍇', col:'#CE93D8', bg:'#E1BEE7' },
+];
+
+const INTRUSO = [
+  { v:'A', bg:'#DDEEFF', items:[
+    { name:'Árbol',   e:'🌳', bad:false },
+    { name:'Abeja',   e:'🐝', bad:false },
+    { name:'Avión',   e:'✈️', bad:false },
+    { name:'Carro',   e:'🚗', bad:true  },
+  ]},
+  { v:'E', bg:'#DDFFDD', items:[
+    { name:'Estrella',e:'⭐', bad:false },
+    { name:'Elefante',e:'🐘', bad:false },
+    { name:'Escoba',  e:'🧹', bad:false },
+    { name:'Perro',   e:'🐕', bad:true  },
+  ]},
+  { v:'I', bg:'#FFFFDD', items:[
+    { name:'Iguana',  e:'🦎', bad:false },
+    { name:'Insecto', e:'🐛', bad:false },
+    { name:'Imán',    e:'🧲', bad:false },
+    { name:'Flor',    e:'🌸', bad:true  },
+  ]},
+  { v:'O', bg:'#FFE8D6', items:[
+    { name:'Oreja',   e:'👂', bad:false },
+    { name:'Ojo',     e:'👁️', bad:false },
+    { name:'Oso',     e:'🐻', bad:false },
+    { name:'Casa',    e:'🏡', bad:true  },
+  ]},
+  { v:'U', bg:'#F0DDFF', items:[
+    { name:'Uvas',    e:'🍇', bad:false },
+    { name:'Unicornio',e:'🦄',bad:false },
+    { name:'Uno',     e:'1️⃣',bad:false },
+    { name:'Gato',    e:'🐱', bad:true  },
+  ]},
+];
+
+// ── AUDIO ────────────────────────────────────────────────
+let _ctx = null;
+function ac() {
+  if (!_ctx) _ctx = new (window.AudioContext || window.webkitAudioContext)();
+  return _ctx;
+}
+function tone(freq, dur, type='sine', gain=.28) {
+  if (!soundOn) return;
+  try {
+    const c = ac(), o = c.createOscillator(), g = c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, c.currentTime + dur);
+    o.start(c.currentTime); o.stop(c.currentTime + dur);
+  } catch(e){}
+}
+function sndOk()   { [523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.22),i*110)); }
+function sndErr()  { tone(180,.35,'sawtooth',.2); }
+function sndWin()  { [523,587,659,698,784,880,1047].forEach((f,i)=>setTimeout(()=>tone(f,.26,'sine',.3),i*95)); }
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('snd-btn').textContent = soundOn ? '🔊 SONIDO' : '🔇 SONIDO';
+  toast(soundOn ? 'Sonido activado 🔊' : 'Sonido desactivado 🔇');
+}
+
+// ── NAVIGATION ───────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.scrollTop = 0;   // reset each screen's internal scroll
+  });
+  const target = document.getElementById('screen-' + id);
+  target.classList.add('active');
+  target.scrollTop = 0;   // always start at the top of the destination
+}
+function goHome() { showScreen('home'); }
+
+function goTo(name) {
+  if (!currentStudent) {
+    toast('¡Primero escribe tu nombre! 😊', true);
+    document.getElementById('student-name').focus();
+    return;
+  }
+  showScreen(name);
+  ({ conteo: initConteo, animales: initAnimales, vocales: initVocales, intruso: initIntruso })[name]();
+}
+
+// ── STUDENT REGISTRATION ─────────────────────────────────
+function registerStudent() {
+  const v = document.getElementById('student-name').value.trim();
+  if (!v) { toast('¡Escribe tu nombre primero! 😊', true); document.getElementById('student-name').focus(); return; }
+  currentStudent = v;
+  localStorage.setItem('bri_student', v);
+  document.getElementById('greeting').textContent = `¡Hola, ${v}! 👋 ¿A qué quieres jugar hoy?`;
+  toast(`¡Bienvenido/a, ${v}! 🌟`);
+}
+
+// ── TOAST ────────────────────────────────────────────────
+let _toastTmr;
+function toast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(_toastTmr);
+  _toastTmr = setTimeout(() => { t.className = ''; }, 2600);
+}
+
+// ── FEEDBACK MSGS ────────────────────────────────────────
+const OK_MSGS = ['¡Muy bien! 🌟','¡Excelente! 🎉','¡Lo lograste! 🥳','¡Chispitas está feliz! ⭐','¡Sigue así! 💪','¡Fantástico! 🌈','¡Súper! ✨'];
+const rndOk = () => OK_MSGS[Math.floor(Math.random() * OK_MSGS.length)];
+
+// ── SCORE HELPERS ────────────────────────────────────────
+function addPts(act, ok) {
+  const s = S[act];
+  if (ok) { s.pts += 10; s.ok++; }
+  else     { s.pts = Math.max(0, s.pts - 2); s.errors++; }
+}
+function calcStars(errors) { return errors === 0 ? 3 : errors <= 2 ? 2 : 1; }
+
+function updScore(act) {
+  const s = S[act], el = document.getElementById(act === 'animales' ? 'anim-score' : act === 'vocales' ? 'voc-score' : act === 'intruso' ? 'int-score' : 'conteo-score');
+  if (!el) return;
+  if (act === 'animales' || act === 'vocales') el.textContent = `⭐ ${s.ok}/${s.total}`;
+  else el.textContent = `⭐ ${s.pts} pts`;
+}
+
+// ── SAVE RESULT ──────────────────────────────────────────
+function saveResult(act) {
+  const s = S[act], stars = calcStars(s.errors);
+  const arr = JSON.parse(localStorage.getItem('bri_results') || '[]');
+  arr.push({
+    name: currentStudent, act,
+    stars, pts: s.pts,
+    tries: s.ok + s.errors,
+    errors: s.errors,
+    date: new Date().toLocaleDateString('es-ES'),
+    ts: Date.now(),
+  });
+  localStorage.setItem('bri_results', JSON.stringify(arr));
+}
+
+// ── COMPLETION ───────────────────────────────────────────
+function showComp(act) {
+  saveResult(act);
+  const s = S[act], stars = calcStars(s.errors);
+  const stStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+  document.getElementById('comp-stars').textContent = stStr;
+  document.getElementById('comp-pts').textContent = s.pts + ' puntos';
+  document.getElementById('comp-msg').textContent =
+    stars === 3 ? '🌟 ¡Perfecto! ¡Sin errores! 🌟' :
+    stars === 2 ? '🎉 ¡Muy bien! ¡Casi perfecto!' :
+                  '💪 ¡Buen trabajo! ¡Sigue practicando!';
+  document.getElementById('comp-detail').textContent =
+    `${act.toUpperCase()} · Aciertos: ${s.ok}/${s.total} · Errores: ${s.errors} · Puntos: ${s.pts}`;
+  sndWin();
+  confetti();
+  document.getElementById('comp-modal').style.display = 'flex';
+}
+function closeComp() {
+  document.getElementById('comp-modal').style.display = 'none';
+  goHome();
+}
+
+// ── CONFETTI ─────────────────────────────────────────────
+function confetti() {
+  const box = document.getElementById('confetti-box');
+  const cols = ['#FF6B6B','#FFD93D','#6BCB77','#4D96FF','#C77DFF','#F48FB1','#FF8C00'];
+  for (let i = 0; i < 90; i++) {
+    const p = document.createElement('div');
+    p.className = 'cpiece';
+    const s = 7 + Math.random() * 9, round = Math.random() > .5;
+    p.style.cssText =
+      `left:${Math.random()*100}%;` +
+      `width:${s}px;height:${s}px;` +
+      `background:${cols[Math.floor(Math.random()*cols.length)]};` +
+      `border-radius:${round ? '50%' : '2px'};` +
+      `animation-duration:${2.2 + Math.random()*1.8}s;` +
+      `animation-delay:${Math.random()*.9}s;`;
+    box.appendChild(p);
+    p.addEventListener('animationend', () => p.remove());
+  }
+}
+
+// ── STUDENTS MODAL ───────────────────────────────────────
+function showStudents() {
+  renderRanking();
+  document.getElementById('students-modal').style.display = 'flex';
+}
+function closeStudentsModal(e) {
+  if (!e || e.target === document.getElementById('students-modal'))
+    document.getElementById('students-modal').style.display = 'none';
+}
+function renderRanking() {
+  const arr = JSON.parse(localStorage.getItem('bri_results') || '[]');
+  const el = document.getElementById('stu-list');
+  if (!arr.length) {
+    el.innerHTML = '<p style="text-align:center;color:#999;padding:20px">No hay registros aún. ¡Completa una actividad!</p>';
+    return;
+  }
+  arr.sort((a,b) => b.stars-a.stars || b.pts-a.pts || a.tries-b.tries);
+  const medals = ['🥇','🥈','🥉'];
+  el.innerHTML = arr.map((r,i) => `
+    <div class="stu-card">
+      <div class="stu-rank">${medals[i]||'#'+(i+1)}</div>
+      <div class="stu-info">
+        <div class="stu-name">${r.name}</div>
+        <div class="stu-stars">${'⭐'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</div>
+        <div class="stu-details">
+          📚 ${r.act.toUpperCase()} &nbsp;·&nbsp;
+          🏆 ${r.pts} pts &nbsp;·&nbsp;
+          🎯 ${r.tries} intentos &nbsp;·&nbsp;
+          📅 ${r.date}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function clearRanking() {
+  if (!confirm('¿Borrar todos los registros?')) return;
+  localStorage.removeItem('bri_results');
+  renderRanking();
+  toast('Ranking borrado 🗑️');
+}
+
+/* ============================================================
+   ACTIVITY 1 — CONTEO
+============================================================ */
+function resetConteo() {
+  S.conteo = { pts:0, errors:0, ok:0, total:6 };
+  initConteo();
+}
+function initConteo() {
+  const g = document.getElementById('conteo-grid');
+  g.innerHTML = '';
+  S.conteo.ok = 0;
+  updScore('conteo');
+
+  CONTEO.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'conteo-card';
+    card.id = 'cc-' + item.id;
+
+    // Emoji display
+    const items = document.createElement('div');
+    items.className = 'conteo-items';
+    items.textContent = Array(item.n).fill(item.e).join(' ');
+
+    // Shuffled option buttons
+    const opts = document.createElement('div');
+    opts.className = 'conteo-opts';
+    [...item.opts].sort(()=>Math.random()-.5).forEach(num => {
+      const b = document.createElement('button');
+      b.className = 'conteo-btn';
+      b.textContent = num;
+      b.dataset.card = item.id;
+      b.addEventListener('click', () => checkConteo(item.id, num, item.ans, b, card));
+      opts.appendChild(b);
+    });
+
+    card.appendChild(items);
+    card.appendChild(opts);
+    g.appendChild(card);
+  });
+}
+
+function checkConteo(cardId, val, ans, btn, card) {
+  // Disable all buttons in this card
+  card.querySelectorAll('.conteo-btn').forEach(b => { b.disabled = true; });
+  const ok = val === ans;
+  btn.classList.add(ok ? 'correct' : 'wrong');
+
+  if (ok) {
+    sndOk();
+    toast(rndOk());
+    addPts('conteo', true);
+  } else {
+    sndErr();
+    toast('¡Inténtalo de nuevo! 💪', true);
+    addPts('conteo', false);
+    // Reveal correct after short delay
+    setTimeout(() => {
+      card.querySelectorAll('.conteo-btn').forEach(b => {
+        if (parseInt(b.textContent) === ans) b.classList.add('correct');
+      });
+    }, 520);
+  }
+  updScore('conteo');
+
+  // Check completion: one answer per card
+  setTimeout(() => {
+    const done = S.conteo.ok + S.conteo.errors;
+    if (done >= CONTEO.length) setTimeout(() => showComp('conteo'), 500);
+  }, 700);
+}
+
+/* ============================================================
+   ACTIVITY 2 — ANIMALES (Drag & Drop)
+============================================================ */
+let _dragAnim = null; // currently dragging animal data
+
+function resetAnimales() {
+  S.animales = { pts:0, errors:0, ok:0, total:8 };
+  initAnimales();
+}
+
+function initAnimales() {
+  document.getElementById('drop-terrestre').innerHTML = '';
+  document.getElementById('drop-acuatico').innerHTML  = '';
+  const bank = document.getElementById('anim-bank');
+  bank.innerHTML = '';
+  S.animales.ok = 0;
+  updScore('animales');
+
+  // Setup drop zones
+  ['terrestre','acuatico'].forEach(z => {
+    const el = document.getElementById('drop-' + z);
+    el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('dover'); });
+    el.addEventListener('dragleave', () => el.classList.remove('dover'));
+    el.addEventListener('drop', e => {
+      e.preventDefault(); el.classList.remove('dover');
+      if (_dragAnim) dropAnimal(z);
+    });
+  });
+
+  // Build shuffled cards
+  [...ANIMALES].sort(()=>Math.random()-.5).forEach(a => {
+    bank.appendChild(makeAnimalCard(a));
+  });
+}
+
+function makeAnimalCard(a) {
+  const c = document.createElement('div');
+  c.className = 'animal-card';
+  c.id = 'anim-' + a.id;
+  c.dataset.id = a.id;
+  c.draggable = true;
+  c.innerHTML = `<span class="an-emoji">${a.e}</span><div class="an-name">${a.name}</div>`;
+
+  // Desktop drag
+  c.addEventListener('dragstart', e => {
+    _dragAnim = a; c.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  c.addEventListener('dragend', () => c.classList.remove('dragging'));
+
+  // Touch drag
+  touchDrag(c, a, 'animal');
+  return c;
+}
+
+function dropAnimal(zone) {
+  const a = _dragAnim;
+  if (!a) return;
+  const card = document.getElementById('anim-' + a.id);
+  if (!card || card.dataset.placed) return;
+
+  const ok = a.hab === zone;
+  card.dataset.placed = '1';
+  card.draggable = false;
+
+  if (ok) {
+    card.classList.add('ok','anim-pop');
+    document.getElementById('drop-' + zone).appendChild(card);
+    sndOk();
+    toast(rndOk() + ` ¡${a.name} vive ${zone === 'terrestre' ? 'en tierra' : 'en el agua'}!`);
+    addPts('animales', true);
+    updScore('animales');
+    if (S.animales.ok >= S.animales.total) setTimeout(() => showComp('animales'), 700);
+  } else {
+    card.classList.add('bad','anim-shake');
+    sndErr();
+    toast(`¡${a.name} no pertenece ahí! 🤔`, true);
+    addPts('animales', false);
+    updScore('animales');
+    setTimeout(() => {
+      card.classList.remove('bad','anim-shake');
+      delete card.dataset.placed;
+      card.draggable = true;
+      document.getElementById('anim-bank').appendChild(card);
+    }, 1000);
+  }
+  _dragAnim = null;
+}
+
+/* ============================================================
+   ACTIVITY 3 — VOCALES (Puzzle)
+============================================================ */
+let _dragVocal = null;
+
+function resetVocales() {
+  S.vocales = { pts:0, errors:0, ok:0, total:5 };
+  document.getElementById('owl-msg').textContent = '¡Arrastra las vocales a su lugar!';
+  initVocales();
+}
+
+function initVocales() {
+  const board = document.getElementById('voc-board');
+  const bank  = document.getElementById('voc-bank');
+  board.innerHTML = bank.innerHTML = '';
+  S.vocales.ok = 0;
+  updScore('vocales');
+
+  // Slots
+  VOCALES.forEach(v => {
+    const slot = document.createElement('div');
+    slot.className = 'vocal-slot';
+    slot.id = 'slot-' + v.v;
+    slot.dataset.v = v.v;
+    slot.innerHTML = `<span class="slot-ghost">${v.v}</span><span class="slot-tip">${v.v} de ${v.word}</span>`;
+
+    slot.addEventListener('dragover', e => {
+      e.preventDefault();
+      if (!slot.classList.contains('filled')) slot.classList.add('dover');
+    });
+    slot.addEventListener('dragleave', () => slot.classList.remove('dover'));
+    slot.addEventListener('drop', e => {
+      e.preventDefault(); slot.classList.remove('dover');
+      if (slot.classList.contains('filled')) return;
+      if (_dragVocal) dropVocal(slot, _dragVocal);
+    });
+    board.appendChild(slot);
+  });
+
+  // Pieces (shuffled)
+  [...VOCALES].sort(()=>Math.random()-.5).forEach(v => {
+    const p = document.createElement('div');
+    p.className = 'vocal-piece';
+    p.id = 'piece-' + v.v;
+    p.dataset.v = v.v;
+    p.draggable = true;
+    p.style.background = `linear-gradient(135deg,${v.col},${v.bg})`;
+    p.innerHTML = `<span class="vp-letter">${v.v}</span><span class="vp-emoji">${v.e}</span><span class="vp-word">${v.word}</span>`;
+
+    p.addEventListener('dragstart', () => { _dragVocal = v; p.classList.add('dragging'); });
+    p.addEventListener('dragend',   () => { p.classList.remove('dragging'); });
+
+    touchDrag(p, v, 'vocal');
+    bank.appendChild(p);
+  });
+}
+
+function dropVocal(slot, v) {
+  const piece = document.getElementById('piece-' + v.v);
+  if (!piece) return;
+  const ok = slot.dataset.v === v.v;
+
+  if (ok) {
+    slot.classList.add('filled','anim-pop');
+    slot.style.background = `linear-gradient(135deg,${v.col},${v.bg})`;
+    slot.innerHTML = `<span class="vp-letter" style="font-size:2.6rem;">${v.v}</span><span style="font-size:2rem;">${v.e}</span>`;
+    piece.remove();
+    sndOk();
+    const msg = `¡Excelente! ¡${v.v} de ${v.word}! 🌟`;
+    document.getElementById('owl-msg').textContent = msg;
+    toast(msg);
+    addPts('vocales', true);
+    updScore('vocales');
+    if (S.vocales.ok >= 5) {
+      document.getElementById('owl-msg').textContent = '🎉 ¡Completaste todas las vocales! ¡Eres un campeón!';
+      setTimeout(() => showComp('vocales'), 700);
+    }
+  } else {
+    sndErr();
+    document.getElementById('owl-msg').textContent = '¡Ese no es el lugar! Prueba otro hueco. 🤔';
+    toast('¡Ese no es el lugar! 🤔', true);
+    addPts('vocales', false);
+    updScore('vocales');
+    slot.classList.add('anim-shake');
+    setTimeout(() => slot.classList.remove('anim-shake'), 500);
+  }
+  _dragVocal = null;
+}
+
+/* ============================================================
+   ACTIVITY 4 — INTRUSO
+============================================================ */
+function resetIntruso() {
+  S.intruso = { pts:0, errors:0, ok:0, total:5 };
+  initIntruso();
+}
+
+function initIntruso() {
+  const wrap = document.getElementById('int-rows');
+  wrap.innerHTML = '';
+  S.intruso.ok = 0;
+  updScore('intruso');
+
+  INTRUSO.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'intruso-row';
+    rowEl.id = 'irow-' + row.v;
+    rowEl.style.background = row.bg;
+
+    const vocal = document.createElement('div');
+    vocal.className = 'row-vocal';
+    vocal.textContent = row.v;
+    rowEl.appendChild(vocal);
+
+    const items = document.createElement('div');
+    items.className = 'row-items';
+
+    [...row.items].sort(()=>Math.random()-.5).forEach(item => {
+      const box = document.createElement('div');
+      box.className = 'item-box';
+      box.innerHTML = `<span class="ie">${item.e}</span><span class="in">${item.name}</span>`;
+      box.addEventListener('click', () => checkIntruso(row, item, box, rowEl, items));
+      items.appendChild(box);
+    });
+
+    rowEl.appendChild(items);
+    wrap.appendChild(rowEl);
+  });
+}
+
+function checkIntruso(row, item, box, rowEl, items) {
+  if (rowEl.dataset.done) return;
+  rowEl.dataset.done = '1';
+
+  // Mark all as answered
+  items.querySelectorAll('.item-box').forEach(b => b.classList.add('answered'));
+
+  if (item.bad) {
+    box.classList.add('correct','anim-bounce');
+    sndOk();
+    toast(`¡${rndOk()} ¡${item.name} es el intruso!`);
+    addPts('intruso', true);
+  } else {
+    box.classList.add('wrong','anim-shake');
+    sndErr();
+    toast('¡Ese no es el intruso! 🤔', true);
+    addPts('intruso', false);
+    // Reveal the real intruder
+    setTimeout(() => {
+      items.querySelectorAll('.item-box').forEach(b => {
+        const name = b.querySelector('.in').textContent;
+        const real = row.items.find(i => i.name === name && i.bad);
+        if (real) b.classList.add('correct');
+      });
+    }, 500);
+  }
+  updScore('intruso');
+
+  setTimeout(() => {
+    const done = document.querySelectorAll('#int-rows .intruso-row[data-done]').length;
+    if (done >= INTRUSO.length) setTimeout(() => showComp('intruso'), 700);
+  }, 800);
+}
+
+/* ============================================================
+   SHARED TOUCH DRAG (animals & vocales)
+   Works on tablets and mobile devices
+============================================================ */
+function touchDrag(element, data, type) {
+  let ghost = null;
+  let offsetX = 0, offsetY = 0;
+
+  element.addEventListener('touchstart', e => {
+    e.preventDefault();
+    const t = e.touches[0];
+    const r = element.getBoundingClientRect();
+    offsetX = t.clientX - r.left;
+    offsetY = t.clientY - r.top;
+
+    ghost = element.cloneNode(true);
+    ghost.style.cssText = `
+      position:fixed; width:${r.width}px; height:${r.height}px;
+      opacity:.85; z-index:600; pointer-events:none;
+      left:${t.clientX - offsetX}px; top:${t.clientY - offsetY}px;
+      transform:scale(1.1); transition:none;
+    `;
+    document.body.appendChild(ghost);
+    element.style.opacity = '.35';
+
+    if (type === 'animal') _dragAnim  = data;
+    else                   _dragVocal = data;
+  }, { passive: false });
+
+  element.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (!ghost) return;
+    const t = e.touches[0];
+    ghost.style.left = `${t.clientX - offsetX}px`;
+    ghost.style.top  = `${t.clientY - offsetY}px`;
+
+    // Highlight zones
+    ghost.style.display = 'none';
+    const under = document.elementFromPoint(t.clientX, t.clientY);
+    ghost.style.display = '';
+
+    if (type === 'animal') {
+      document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('dover'));
+      const z = under?.closest('.drop-zone');
+      if (z) z.classList.add('dover');
+    } else {
+      document.querySelectorAll('.vocal-slot').forEach(s => s.classList.remove('dover'));
+      const s = under?.closest('.vocal-slot');
+      if (s && !s.classList.contains('filled')) s.classList.add('dover');
+    }
+  }, { passive: false });
+
+  element.addEventListener('touchend', e => {
+    if (!ghost) return;
+    const t = e.changedTouches[0];
+    ghost.style.display = 'none';
+    const under = document.elementFromPoint(t.clientX, t.clientY);
+    ghost.remove(); ghost = null;
+    element.style.opacity = '';
+
+    document.querySelectorAll('.drop-zone, .vocal-slot').forEach(z => z.classList.remove('dover'));
+
+    if (type === 'animal') {
+      const zone = under?.closest('.drop-zone');
+      if (zone) dropAnimal(zone.dataset.zone);
+      else _dragAnim = null;
+    } else {
+      const slot = under?.closest('.vocal-slot');
+      if (slot && !slot.classList.contains('filled')) dropVocal(slot, data);
+      else _dragVocal = null;
+    }
+  }, { passive: false });
+}
+
+
+/* ============================================================
+   PARTICIPANTES & PANEL DOCENTE — NUEVA LÓGICA
+============================================================ */
+
+let selectedAvatar = '🦁';
+let teacherLoggedIn = false;
+let currentGroupFilter = 'all';
+
+// ── AVATAR SELECTION ─────────────────────────────────────
+function selectAvatar(el) {
+  document.querySelectorAll('.av-option').forEach(a => a.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedAvatar = el.dataset.av;
+}
+
+// ── REGISTRO MODAL ────────────────────────────────────────
+function openRegisterModal() {
+  document.getElementById('register-modal').style.display = 'flex';
+  const stored = localStorage.getItem('bri_participant');
+  if (stored) {
+    const p = JSON.parse(stored);
+    document.getElementById('reg-name').value = p.name || '';
+    document.getElementById('reg-group').value = p.group || '';
+    if (p.avatar) {
+      selectedAvatar = p.avatar;
+      document.querySelectorAll('.av-option').forEach(a => {
+        a.classList.toggle('selected', a.dataset.av === p.avatar);
+      });
+    }
+  }
+}
+function closeRegisterModal(e) {
+  if (!e || e.target === document.getElementById('register-modal'))
+    document.getElementById('register-modal').style.display = 'none';
+}
+
+function saveParticipant() {
+  const name = document.getElementById('reg-name').value.trim();
+  const group = document.getElementById('reg-group').value;
+  if (!name) { toast('¡Escribe un nombre para continuar! 😊', true); return; }
+  if (!group) { toast('¡Elige un grupo! 📚', true); return; }
+
+  const participant = { name, group, avatar: selectedAvatar, date: new Date().toLocaleDateString('es-ES'), ts: Date.now() };
+  localStorage.setItem('bri_participant', JSON.stringify(participant));
+
+  // Save to participants list
+  const list = JSON.parse(localStorage.getItem('bri_participants_list') || '[]');
+  const existing = list.findIndex(p => p.name.toLowerCase() === name.toLowerCase() && p.group === group);
+  if (existing === -1) list.push(participant);
+  else list[existing] = participant;
+  localStorage.setItem('bri_participants_list', JSON.stringify(list));
+
+  currentStudent = name;
+  localStorage.setItem('bri_student', name);
+  updateParticipantPill();
+  document.getElementById('register-modal').style.display = 'none';
+  document.getElementById('greeting').textContent = `¡Hola, ${selectedAvatar} ${name}! 👋 ¿A qué quieres jugar hoy?`;
+  toast(`¡Bienvenido/a, ${name}! 🌟`);
+}
+
+function updateParticipantPill() {
+  const stored = localStorage.getItem('bri_participant');
+  const pill = document.getElementById('participant-pill');
+  const regBtn = document.getElementById('btn-register');
+  if (!pill) return;
+  if (stored) {
+    const p = JSON.parse(stored);
+    pill.style.display = 'flex';
+    if (regBtn) regBtn.style.display = 'none';
+    document.getElementById('pp-avatar').textContent = p.avatar || '🌟';
+    document.getElementById('pp-name').textContent = p.name;
+    document.getElementById('pp-group').textContent = p.group;
+  } else {
+    pill.style.display = 'none';
+    if (regBtn) regBtn.style.display = '';
+  }
+}
+
+// ── TEACHER MODAL ─────────────────────────────────────────
+function openTeacherModal() {
+  document.getElementById('teacher-modal').style.display = 'flex';
+  if (!teacherLoggedIn) {
+    document.getElementById('teacher-login-screen').style.display = '';
+    document.getElementById('teacher-dashboard').style.display = 'none';
+    document.getElementById('teacher-pwd').value = '';
+  } else {
+    renderTeacherDashboard();
+  }
+}
+function closeTeacherModal(e) {
+  if (!e || e.target === document.getElementById('teacher-modal'))
+    document.getElementById('teacher-modal').style.display = 'none';
+}
+
+function teacherLogin() {
+  const pwd = document.getElementById('teacher-pwd').value;
+  if (pwd === 'profe123') {
+    teacherLoggedIn = true;
+    document.getElementById('teacher-login-screen').style.display = 'none';
+    document.getElementById('teacher-dashboard').style.display = '';
+    renderTeacherDashboard();
+    toast('¡Bienvenido/a, docente! 🎓');
+  } else {
+    toast('Clave incorrecta. Intenta de nuevo. 🔐', true);
+    document.getElementById('teacher-pwd').value = '';
+    document.getElementById('teacher-pwd').focus();
+  }
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.t-tab').forEach((t,i) => {
+    const tabs = ['participants','worlds','ranking','admin'];
+    t.classList.toggle('active', tabs[i] === tab);
+  });
+  document.querySelectorAll('.teacher-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'participants') renderParticipantsTable();
+  else if (tab === 'worlds') renderWorldProgress();
+  else if (tab === 'ranking') renderTeacherRanking();
+}
+
+function renderTeacherDashboard() {
+  renderParticipantsTable();
+  renderGroupFilters();
+}
+
+function renderGroupFilters() {
+  const list = JSON.parse(localStorage.getItem('bri_participants_list') || '[]');
+  const groups = [...new Set(list.map(p => p.group))].filter(Boolean);
+  const container = document.getElementById('group-filters');
+  container.innerHTML = `<button class="f-badge ${currentGroupFilter==='all'?'active':''}" onclick="setGroupFilter('all')">Todos</button>`;
+  groups.forEach(g => {
+    container.innerHTML += `<button class="f-badge ${currentGroupFilter===g?'active':''}" onclick="setGroupFilter('${g}')">${g}</button>`;
+  });
+}
+
+function setGroupFilter(g) {
+  currentGroupFilter = g;
+  renderGroupFilters();
+  renderParticipantsTable();
+}
+
+function renderParticipantsTable() {
+  const list = JSON.parse(localStorage.getItem('bri_participants_list') || '[]');
+  const results = JSON.parse(localStorage.getItem('bri_results') || '[]');
+  const search = (document.getElementById('search-part') || {}).value || '';
+  const tbody = document.getElementById('part-tbody');
+  const empty = document.getElementById('part-empty');
+
+  let filtered = list.filter(p => {
+    const matchSearch = !search || p.name.toLowerCase().includes(search.toLowerCase());
+    const matchGroup = currentGroupFilter === 'all' || p.group === currentGroupFilter;
+    return matchSearch && matchGroup;
+  });
+
+  if (!filtered.length) {
+    tbody.innerHTML = '';
+    empty.style.display = '';
+    document.querySelector('#part-table').style.display = 'none';
+    return;
+  }
+  empty.style.display = 'none';
+  document.querySelector('#part-table').style.display = '';
+
+  tbody.innerHTML = filtered.map(p => {
+    const pResults = results.filter(r => r.name === p.name);
+    const acts = [...new Set(pResults.map(r => r.act))].length;
+    const total = pResults.reduce((s, r) => s + r.pts, 0);
+    return `<tr>
+      <td class="td-avatar">${p.avatar || '🌟'}</td>
+      <td class="td-name">${p.name}</td>
+      <td><span class="td-group">${p.group || '—'}</span></td>
+      <td style="text-align:center;font-weight:700;color:#7C3AED">${acts}/4</td>
+      <td style="text-align:center;font-weight:900;color:#059669">${total}</td>
+      <td class="td-date">${p.date || '—'}</td>
+      <td><button class="btn-del" onclick="deleteParticipant('${p.name}','${p.group}')">🗑️ Eliminar</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterParticipants() { renderParticipantsTable(); }
+
+function deleteParticipant(name, group) {
+  if (!confirm(`¿Eliminar a "${name}" (${group}) y sus resultados?`)) return;
+  let list = JSON.parse(localStorage.getItem('bri_participants_list') || '[]');
+  list = list.filter(p => !(p.name === name && p.group === group));
+  localStorage.setItem('bri_participants_list', JSON.stringify(list));
+  let results = JSON.parse(localStorage.getItem('bri_results') || '[]');
+  results = results.filter(r => r.name !== name);
+  localStorage.setItem('bri_results', JSON.stringify(results));
+  if (localStorage.getItem('bri_student') === name) {
+    localStorage.removeItem('bri_student');
+    localStorage.removeItem('bri_participant');
+    currentStudent = '';
+    updateParticipantPill();
+  }
+  renderParticipantsTable();
+  renderGroupFilters();
+  toast(`${name} eliminado/a. 🗑️`);
+}
+
+function renderWorldProgress() {
+  const worlds = [
+    { id:'conteo',   label:'🔢 Mundo del Conteo',       color:'#1565C0' },
+    { id:'animales', label:'🦁 Mundo de los Animales',   color:'#2E7D32' },
+    { id:'vocales',  label:'🔤 Mundo de las Vocales',    color:'#A07808' },
+    { id:'intruso',  label:'❓ Mundo del Intruso',       color:'#BF360C' },
+  ];
+  const results = JSON.parse(localStorage.getItem('bri_results') || '[]');
+  const container = document.getElementById('world-progress-list');
+
+  container.innerHTML = worlds.map(w => {
+    const wResults = results.filter(r => r.act === w.id);
+    const students = {};
+    wResults.forEach(r => { if (!students[r.name] || r.ts > students[r.name].ts) students[r.name] = r; });
+    const stuArr = Object.values(students);
+    const totalPart = JSON.parse(localStorage.getItem('bri_participants_list') || '[]').length;
+    const pct = totalPart > 0 ? Math.round((stuArr.length / Math.max(totalPart,1)) * 100) : 0;
+    const stuHtml = stuArr.sort((a,b) => b.pts - a.pts).map(r => {
+      const part = JSON.parse(localStorage.getItem('bri_participants_list') || '[]').find(p => p.name === r.name);
+      const av = part ? part.avatar : '🌟';
+      const grp = part ? part.group : '';
+      return `<div class="wp-student">
+        <span class="wp-stu-av">${av}</span>
+        <span class="wp-stu-name">${r.name} <span style="font-size:.7rem;color:#94A3B8">${grp}</span></span>
+        <span class="wp-stu-stars">${'⭐'.repeat(r.stars)}</span>
+        <span class="wp-stu-pts">${r.pts} pts</span>
+        <span class="wp-stu-date">${r.date}</span>
+      </div>`;
+    }).join('');
+    return `<div class="wp-row">
+      <div class="wp-header">
+        <span class="wp-world-name" style="color:${w.color}">${w.label}</span>
+        <span class="wp-count">${stuArr.length} completaron</span>
+      </div>
+      <div class="wp-bar-wrap"><div class="wp-bar" style="width:${pct}%;background:linear-gradient(90deg,${w.color},${w.color}99)"></div></div>
+      <div style="font-size:.72rem;color:#64748B;margin-top:4px">${pct}% de participantes completaron este mundo</div>
+      ${stuArr.length ? '<div class="wp-students">' + stuHtml + '</div>' : '<p style="text-align:center;color:#aaa;padding:10px 0;font-size:.82rem">Nadie ha completado este mundo aún</p>'}
+    </div>`;
+  }).join('');
+}
+
+function renderTeacherRanking() {
+  const results = JSON.parse(localStorage.getItem('bri_results') || '[]');
+  const participants = JSON.parse(localStorage.getItem('bri_participants_list') || '[]');
+  const empty = document.getElementById('rank-empty');
+  const tbody = document.getElementById('rank-tbody');
+  if (!results.length) { empty.style.display=''; document.getElementById('rank-table').style.display='none'; return; }
+  empty.style.display = 'none'; document.getElementById('rank-table').style.display = '';
+  const sorted = [...results].sort((a,b) => b.stars-a.stars || b.pts-a.pts);
+  const medals = ['🥇','🥈','🥉'];
+  const worldLabels = {conteo:'🔢 Conteo',animales:'🦁 Animales',vocales:'🔤 Vocales',intruso:'❓ Intruso'};
+  tbody.innerHTML = sorted.map((r,i) => {
+    const part = participants.find(p => p.name === r.name);
+    const av = part ? part.avatar : '🌟';
+    const grp = part ? part.group : '—';
+    return `<tr>
+      <td class="rank-medal">${medals[i]||'#'+(i+1)}</td>
+      <td class="rank-name">${av} ${r.name}</td>
+      <td><span class="td-group">${grp}</span></td>
+      <td>${worldLabels[r.act]||r.act}</td>
+      <td>${'⭐'.repeat(r.stars)}</td>
+      <td class="rank-pts">${r.pts}</td>
+      <td class="td-date">${r.date}</td>
+    </tr>`;
+  }).join('');
+}
+
+function exportData() {
+  const data = {
+    participants: JSON.parse(localStorage.getItem('bri_participants_list') || '[]'),
+    results: JSON.parse(localStorage.getItem('bri_results') || '[]'),
+    exportDate: new Date().toLocaleString('es-ES'),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'brilloinfantil_datos.json';
+  a.click(); URL.revokeObjectURL(url);
+  toast('Datos exportados 📥');
+}
+function confirmClearResults() {
+  if (confirm('¿Borrar TODOS los resultados de actividades? (Los participantes no se eliminan)')) {
+    localStorage.removeItem('bri_results');
+    renderTeacherDashboard();
+    toast('Resultados borrados 🗑️');
+  }
+}
+function confirmClearParticipants() {
+  if (confirm('¿Borrar TODOS los participantes? (Los resultados permanecen)')) {
+    localStorage.removeItem('bri_participants_list');
+    localStorage.removeItem('bri_participant');
+    localStorage.removeItem('bri_student');
+    currentStudent = '';
+    updateParticipantPill();
+    renderTeacherDashboard();
+    toast('Participantes borrados 🗑️');
+  }
+}
+function confirmClearAll() {
+  if (confirm('⚠️ ¿Borrar TODO? Participantes, resultados y datos de sesión.\n\nEsta acción NO se puede deshacer.')) {
+    ['bri_results','bri_participants_list','bri_participant','bri_student'].forEach(k => localStorage.removeItem(k));
+    currentStudent = '';
+    updateParticipantPill();
+    renderTeacherDashboard();
+    toast('Todos los datos borrados 💥');
+  }
+}
+
+// ── OVERRIDE registerStudent to work with new system ─────
+function registerStudent() {
+  const v = document.getElementById('student-name').value.trim();
+  if (!v) {
+    openRegisterModal();
+    return;
+  }
+  openRegisterModal();
+}
+
+// ── INIT OVERRIDE ─────────────────────────────────────────
+(function initNew() {
+  setTimeout(() => {
+    updateParticipantPill();
+    const stored = localStorage.getItem('bri_participant');
+    if (stored) {
+      const p = JSON.parse(stored);
+      currentStudent = p.name;
+      selectedAvatar = p.avatar || '🦁';
+      document.getElementById('student-name').value = p.name;
+      document.getElementById('greeting').textContent = `¡Hola, ${p.avatar} ${p.name}! 👋 ¿A qué quieres jugar hoy?`;
+    } else if (localStorage.getItem('bri_student')) {
+      currentStudent = localStorage.getItem('bri_student');
+      document.getElementById('student-name').value = currentStudent;
+      document.getElementById('greeting').textContent = `¡Hola de nuevo, ${currentStudent}! 👋 ¿A qué quieres jugar hoy?`;
+    }
+  }, 100);
+})();
+
+/* ============================================================
+   INIT (original kept for compatibility)
+============================================================ */
+(function init() {
+  // handled by initNew() above
+})();
+</script>
+<script
+  src='https://cdn.jotfor.ms/agent/embedjs/019e7204e7647d3b9ec2ea3179804369e640/embed.js?autoOpenChatIn=1'>
+</script>
+</body>
+</html>
